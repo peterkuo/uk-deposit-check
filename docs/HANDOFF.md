@@ -36,11 +36,30 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs uk-deposit-check
 node tools/preview.mjs
 ```
 
-## GitHub 儲存庫與線上狀態
+## GitHub 儲存庫與線上狀態（遇建倉速率限制，已留一鍵補推）
 
-- 預計遠端：`https://github.com/peterkuo/uk-deposit-check`（`main` 分支、GitHub Pages 來源 `main /`）
-- 預計正式網址：`https://peterkuo.github.io/uk-deposit-check/`
-- 本機提交與推送／Pages／佇列投遞狀態將於完成後於下方補齊。
+- **目前狀態**：本機 `main` 分支已乾淨提交（`v001 · Beta`），尚未建倉與推送遠端。
+- **冷卻紀錄**：執行 `gh-throttle.mjs acquire` 時偵測到共用冷卻（`blockedBy: "cooldown"`，原因 `GitHub createRepository rate limit`，冷卻至 `2026-12-26T04:30:53.566Z`／台灣時間 `12:30:53`），依規範不強制繞過或無限重試。
+- **目標遠端與正式網址**：`https://github.com/peterkuo/uk-deposit-check`（`main /` Pages）→ `https://peterkuo.github.io/uk-deposit-check/`。
+- **公開清單投遞規格**：`(A)` 類硬地區限定、`data-region="GB"`、`Beta` 標籤。
+
+### 冷卻解除後一鍵補推與投遞佇列指令（PowerShell）
+
+```powershell
+# 1. 確認冷卻解除並取用建倉節流閘門（先從 webapp-kit 取得鎖：node tools/lock.mjs acquire uk-deposit-check uk-deposit-check-dev "Push repo and queue webApps"）
+node C:\projects\webApp\webapp-kit\tools\gh-throttle.mjs acquire --wait 90 --owner uk-deposit-check-dev
+
+# 2. 在 C:\projects\webApp\uk-deposit-check 建立公開倉並推送 main
+Push-Location C:\projects\webApp\uk-deposit-check
+gh repo create peterkuo/uk-deposit-check --public --description "UK Deposit Cap Auditor — check England's 5-week/6-week deposit cap, 30-day protection deadline, and draft enquiry letters offline." --homepage "https://peterkuo.github.io/uk-deposit-check/" --source . --remote origin --push
+
+# 3. 啟用 GitHub Pages (main / root)
+gh api -X POST repos/peterkuo/uk-deposit-check/pages -f "source[branch]=main" -f "source[path]=/"
+Pop-Location
+
+# 4. 驗收並原子投遞至 webApps 公關佇列（若手持鎖請於該指令環境變數帶入 WEBAPP_LOCK_TOKEN）
+node C:\projects\webApp\webapp-kit\tools\publish-app.mjs uk-deposit-check --publish --queue
+```
 
 ## 已測項目與結果、實機待測項目
 
