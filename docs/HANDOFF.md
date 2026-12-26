@@ -66,3 +66,11 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs uk-deposit-check --publ
 - **自動化靜態與單元驗收**：`node tools/prepare-preview.mjs`（`Preview v001`）、`node --test tools/verify.mjs`（21/21 PASS，含 Tenant Fees Act 2019 5/6 週上限與便士取整、Housing Act 2004 30 日期限、信件產生、單檔離線隔離、18 語目錄名稱驗證）、`stability-lint.mjs uk-deposit-check --strict`（0 error, 0 warn）。
 - **無頭瀏覽器與幾何互動驗收**：`stability-smoke.mjs uk-deposit-check`（5/5 gates PASS）；桌機 `1280×800` 與手機 `390×844` 24 個可見互動元件全數通過可視、零溢位、無裁切、`elementFromPoint` 命中測試與最小觸控尺寸；實測範例載入、Clear + Undo 復原、Help 對話框及 `file://` 開啟 `offline.html` 運作正常。
 - **實機待測**：iPhone Safari / Android Chrome 實機加入主畫面與安裝後手動更新。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T08:52:30.546Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/uk-deposit-check（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/uk-deposit-check/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs uk-deposit-check --sync --queue` 投遞至 `webApps` 待合批收錄。
