@@ -2,40 +2,48 @@
 
 ## 施工前查核與適用條件
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **產品定位與地區標記**：`(A)` 類硬法規／硬格式地區限定 Web App，ISO 3166-1 alpha-2 代碼 `GB`（適用英格蘭住宅 AST 租賃押金法規），於公開清單標記 `data-region="GB"`。
+- **目前版本與狀態**：`v001 · Beta`（`version.js` 為 `v001`，頁首顯示 `v001 · Beta by TaiOne`）。
+- **介面語系範圍**：Beta 期依使用者需求僅提供目標地區英式英文（`en` / `en-GB`）；`tools/directory-names.json` 已填齊 18 語簡短公開名稱（附註英國／GB 地區）。
+- **主要裝置**：全裝置工具（手機 `390×844` 單欄大拇指優先 + 桌面 `1280×800` 雙欄並排）；零外部 CDN、無感測器／Siri 捷徑需求。
+- **法規依據**：Tenant Fees Act 2019 (Schedule 1) 5 週 / 6 週上限與 Housing Act 2004 (ss. 213–214) 30 日（含收款當日 Day 1 = +29 天）DPS/TDS/MyDeposits 保護與 Prescribed Information 規範；畫面與「？」均明確標註「僅供本機試算參考，非正式法律意見」。
 
 ## 預覽編號
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- `v001 · Beta`（由 `node tools/prepare-preview.mjs` 準備並產生 `offline.html`）。
 
 ## 歷史版本
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- 首版 `v001`，`history/index.json` 為 `[]`。
 
 ## 正式站瀏覽統計
 
-- 使用 taione 的 GoatCounter，限定正式站 /uk-deposit-check/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
+- 使用 TaiOne 共用 GoatCounter 端點 `https://taione.goatcounter.com/count`，僅於正式站 `https://peterkuo.github.io/uk-deposit-check/`（及其 `index.html`）頂層可見載入時送出固定路徑 `/uk-deposit-check/` 與標題 `uk-deposit-check`，不含輸入內容、URL 參數或個資。
 
-## 共用測試清單
+## 共用測試清單與公開目錄投遞
 
-依 webapp-kit 的 publishing.md 把 uk-deposit-check 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
+- 公開清單 `webApps` 投遞資訊：類別 **(A) 硬法規地區限定**、`data-region="GB"`、標籤 `Beta`、網址 `https://peterkuo.github.io/uk-deposit-check/`。
+- 發布後以 `node C:\projects\webApp\webapp-kit\tools\publish-app.mjs uk-deposit-check --publish --queue` 原子投遞至 `directory_queue`，由 `webApps` 公關批次 `flush` 合併收錄。
 
-## GitHub 公開目錄與頂端驗收
+## 本機預覽、測試與發布指令
 
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
+```powershell
+node tools/icons.mjs
+node tools/prepare-preview.mjs
+node --test tools/verify.mjs
+node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs uk-deposit-check
+node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs uk-deposit-check
+node tools/preview.mjs
+```
 
-## 專案狀態
+## GitHub 儲存庫與線上狀態
 
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
+- 預計遠端：`https://github.com/peterkuo/uk-deposit-check`（`main` 分支、GitHub Pages 來源 `main /`）
+- 預計正式網址：`https://peterkuo.github.io/uk-deposit-check/`
+- 本機提交與推送／Pages／佇列投遞狀態將於完成後於下方補齊。
 
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
+## 已測項目與結果、實機待測項目
 
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- **自動化靜態與單元驗收**：`node tools/prepare-preview.mjs`（`Preview v001`）、`node --test tools/verify.mjs`（21/21 PASS，含 Tenant Fees Act 2019 5/6 週上限與便士取整、Housing Act 2004 30 日期限、信件產生、單檔離線隔離、18 語目錄名稱驗證）、`stability-lint.mjs uk-deposit-check --strict`（0 error, 0 warn）。
+- **無頭瀏覽器與幾何互動驗收**：`stability-smoke.mjs uk-deposit-check`（5/5 gates PASS）；桌機 `1280×800` 與手機 `390×844` 24 個可見互動元件全數通過可視、零溢位、無裁切、`elementFromPoint` 命中測試與最小觸控尺寸；實測範例載入、Clear + Undo 復原、Help 對話框及 `file://` 開啟 `offline.html` 運作正常。
+- **實機待測**：iPhone Safari / Android Chrome 實機加入主畫面與安裝後手動更新。

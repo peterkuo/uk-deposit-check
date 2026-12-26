@@ -1,8 +1,7 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
 function canApplyUpdate() {
-  return count === 0;
+  return typeof hasUserInput === 'function' ? !hasUserInput() : true;
 }
 
 const installedMode = navigator.standalone === true ||
@@ -11,23 +10,24 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');
   const workers = navigator.serviceWorker;
-  workers.register('./sw.js', {updateViaCache:'none'})
+  workers.register('./sw.js', { updateViaCache: 'none' })
     .catch(error => console.warn('Offline cache unavailable', error));
 
   function report(key) {
+    const lang = messages[document.documentElement.lang] ? document.documentElement.lang : 'en';
     status.dataset.text = key;
-    status.textContent = messages[document.documentElement.lang][key];
+    status.textContent = messages[lang][key];
   }
 
-  // On a first, uncontrolled visit the network has already supplied this page.
   if (!workers.controller) {
     workers.ready.then(reg => reg.active.postMessage(installedMode ? 'prime-installed' : 'prime-browser'))
-      .catch(()=>{});
+      .catch(() => {});
   }
   const hint = document.querySelector('[data-text="browserUpdates"]');
   if (installedMode && hint) {
+    const lang = messages[document.documentElement.lang] ? document.documentElement.lang : 'en';
     hint.dataset.text = 'updates';
-    hint.textContent = messages[document.documentElement.lang].updates;
+    hint.textContent = messages[lang].updates;
   }
   button.hidden = !installedMode;
   button.onclick = async () => {
@@ -48,7 +48,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       if (version <= Number(RELEASE.slice(1))) report('latest');
       else {
         report('updated');
-        // Only reload while the person who requested the update is still here.
         if (document.visibilityState === 'visible' && document.querySelector('dialog').open &&
             canApplyUpdate()) location.reload();
       }
@@ -78,7 +77,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     fetch(endpoint, {
       mode: 'no-cors', credentials: 'omit', referrerPolicy: 'origin',
       cache: 'no-store'
-    }).catch(() => {}); // A blocked counter must not affect the tool.
+    }).catch(() => {});
   }
   document.addEventListener('visibilitychange', countVisit);
   countVisit();
@@ -88,15 +87,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 (() => {
   if (typeof window === 'undefined' || location.origin !== 'https://peterkuo.github.io' ||
       !['/uk-deposit-check/', '/uk-deposit-check/index.html'].includes(location.pathname)) return;
-  const labels = {
-    en: 'Online page views only', 'zh-TW': '只統計線上頁面瀏覽', 'zh-CN': '仅统计在线页面浏览',
-    ja: 'オンラインのページ閲覧のみ', ko: '온라인 페이지 조회만 집계',
-    es: 'Solo visitas en línea', pt: 'Apenas visitas online', fr: 'Consultations en ligne uniquement',
-    de: 'Nur Online-Seitenaufrufe', it: 'Solo visualizzazioni online', ru: 'Только просмотры онлайн',
-    tr: 'Yalnızca çevrimiçi sayfa görüntülemeleri', ar: 'مشاهدات الصفحة عبر الإنترنت فقط',
-    hi: 'केवल ऑनलाइन पेज व्यू', bn: 'শুধু অনলাইন পৃষ্ঠা দর্শন',
-    id: 'Hanya kunjungan halaman daring', vi: 'Chỉ đếm lượt xem trực tuyến', th: 'นับเฉพาะการเข้าชมหน้าออนไลน์'
-  };
   function notice() {
     const status = document.getElementById('updateStatus');
     if (!status) return;
@@ -104,14 +94,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     note.dir = 'auto';
     note.style.display = 'block';
     note.style.overflowWrap = 'anywhere';
-    function translate() {
-      const lang = document.documentElement.lang.replace(/^zh-Hant.*$/, 'zh-TW').replace(/^zh-Hans.*$/, 'zh-CN');
-      note.textContent = (labels[lang] || labels.en) + ' · GoatCounter';
-    }
-    translate();
+    note.textContent = 'Online page views only · GoatCounter';
     status.after(note);
-    new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice, {once:true});
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice, { once: true });
   else notice();
 })();

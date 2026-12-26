@@ -1,7 +1,7 @@
 {
-  "name": "uk-deposit-check",
-  "short_name": "uk-deposit-check",
-  "lang": "en",
+  "name": "UK Deposit Cap Auditor",
+  "short_name": "Deposit Check",
+  "lang": "en-GB",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
