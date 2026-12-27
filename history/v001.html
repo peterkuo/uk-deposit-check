@@ -1,0 +1,1746 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="UK Deposit Cap Auditor — check England's 5-week/6-week tenancy deposit cap (Tenant Fees Act 2019), 30-day scheme protection deadline, and draft a formal landlord enquiry letter offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UK Deposit Cap Auditor">
+  <meta property="og:description" content="Verify the 5-week/6-week UK tenancy deposit cap, 30-day protection deadline (DPS/TDS/MyDeposits), and draft a formal enquiry letter 100% offline.">
+  <title>UK Deposit Cap Auditor</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-muted: #efede3;
+  --ink: #243028;
+  --ink-soft: #59665c;
+  --accent: #2f5241;
+  --accent-ink: #ffffff;
+  --line: #dfded5;
+  --line-strong: #c9c7bc;
+  --pass-bg: #edf4ef;
+  --pass-ink: #214a35;
+  --warn-bg: #fbf5ea;
+  --warn-ink: #7d4e12;
+  --breach-bg: #fbf0ee;
+  --breach-ink: #8f2d1d;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(32px, 5svh, 56px); }
+}
+
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 66rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-row strong {
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.region-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#version {
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  user-select: text;
+}
+
+button, select, input, textarea, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active { filter: brightness(0.92); }
+
+:focus-visible {
+  outline: 3px solid #246454;
+  outline-offset: 2px;
+}
+
+#help {
+  flex: 0 0 auto;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  font-weight: 600;
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+
+.fatal-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--breach-bg);
+  color: var(--breach-ink);
+  border: 1px solid #e3b8b0;
+}
+
+.fatal-banner[hidden] { display: none; }
+
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.preset-label {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-inline-end: auto;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  background: var(--surface);
+  border-color: var(--line-strong);
+  border-radius: 999px;
+}
+
+.chip-muted {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 18px;
+  }
+}
+
+.column-inputs, .column-outputs {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-head h1, .card-head h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 650;
+}
+
+.law-tag {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+
+.field-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .field-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.grow { flex: 1 1 11rem; }
+
+label, .field-label {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+input[type="number"], input[type="date"], input[type="text"], select, textarea {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 0.96rem;
+}
+
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--surface-muted);
+}
+
+.seg-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.seg button {
+  min-height: 40px;
+  padding: 6px 8px;
+  font-size: 0.88rem;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  border-color: var(--line);
+  box-shadow: 0 1px 2px #00000012;
+}
+
+.sub-panel {
+  display: grid;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.sub-panel[hidden] { display: none; }
+
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+
+@media (min-width: 520px) {
+  .mini-grid:not(.mini-grid-2) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.mini-grid dt {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.mini-grid dd {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+.verdict-banner {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+}
+
+.verdict-banner[data-tone="pass"] {
+  background: var(--pass-bg);
+  border-color: #bfd7c6;
+  color: var(--pass-ink);
+}
+
+.verdict-banner[data-tone="warn"] {
+  background: var(--warn-bg);
+  border-color: #e2cfa9;
+  color: var(--warn-ink);
+}
+
+.verdict-banner[data-tone="breach"] {
+  background: var(--breach-bg);
+  border-color: #e4bdb6;
+  color: var(--breach-ink);
+}
+
+.status-pill {
+  justify-self: start;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffffb8;
+  border: 1px solid currentColor;
+}
+
+.verdict-title {
+  margin: 2px 0 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.verdict-lead {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.92;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.metric {
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.metric-label {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.metric-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.metric-note {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.findings-list {
+  margin: 0;
+  padding-inline-start: 1.15rem;
+  display: grid;
+  gap: 4px;
+  font-size: 0.88rem;
+}
+
+.findings-list:empty { display: none; }
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+textarea#letterPreview {
+  resize: vertical;
+  min-height: 14rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  background: #fcfbf7;
+  user-select: text;
+}
+
+.letter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.btn-primary {
+  width: 100%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.btn-secondary {
+  background: var(--surface-muted);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.btn-compact {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+/* Dialog & shared webapp-kit Help styles */
+dialog {
+  color: inherit;
+  width: min(92vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #262d294d; }
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+h2 { margin: 0; }
+h3 { margin: 1rem 0 0.3rem; font-size: 0.96rem; }
+p { margin-top: 0.25rem; }
+
+.help-section p {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin-bottom: 0.65rem;
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; }
+
+footer {
+  border-top: 1px solid #d3d3c9;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-muted); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+#offline { overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-muted); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast.has-undo { pointer-events: auto; }
+#toastUndo[hidden] { display: none; }
+#toastUndo {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong dir="ltr">UK Deposit Cap Auditor</strong>
+          <span class="region-badge" dir="ltr">GB · England</span>
+        </div>
+        <small id="version" dir="ltr"></small>
+      </div>
+      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="fatalFallback" class="fatal-banner" role="alert" hidden>
+      <span>Something went wrong while updating the calculation.</span>
+      <button id="recoverReset" type="button">Reset &amp; reload</button>
+    </div>
+
+    <div class="preset-bar" aria-label="Quick examples">
+      <span class="preset-label">Samples</span>
+      <div class="preset-chips">
+        <button id="presetBreach" type="button" class="chip">Over-cap + late</button>
+        <button id="presetSixWeek" type="button" class="chip">£50k+ (6 wk)</button>
+        <button id="presetCompliant" type="button" class="chip">Compliant</button>
+      </div>
+      <button id="clearAll" type="button" class="chip chip-muted" data-text="clear">Clear</button>
+    </div>
+
+    <div class="workspace">
+      <div class="column-inputs">
+        <section class="card" aria-labelledby="capHeading">
+          <div class="card-head">
+            <h1 id="capHeading">1. Rent &amp; Deposit Cap</h1>
+            <span class="law-tag">Tenant Fees Act 2019</span>
+          </div>
+
+          <div class="field-row">
+            <div class="field grow">
+              <label for="rentAmount">Rent amount (£)</label>
+              <input id="rentAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 1500">
+            </div>
+            <div class="field">
+              <span class="field-label" id="periodLabel">Frequency</span>
+              <div class="seg" role="group" aria-labelledby="periodLabel">
+                <button id="periodMonthly" type="button" aria-pressed="true">Monthly</button>
+                <button id="periodWeekly" type="button" aria-pressed="false">Weekly</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="depositAmount">Deposit paid or requested (£)</label>
+            <input id="depositAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 2000">
+          </div>
+
+          <dl class="mini-grid" aria-live="polite">
+            <div>
+              <dt>Annual rent</dt>
+              <dd id="annualRentOut" class="num">—</dd>
+            </div>
+            <div>
+              <dt>Cap tier</dt>
+              <dd id="capTierOut" class="num">—</dd>
+            </div>
+            <div>
+              <dt>Max legal deposit</dt>
+              <dd id="capAmountOut" class="num">—</dd>
+            </div>
+            <div>
+              <dt>Cap status</dt>
+              <dd id="capDiffOut" class="num">—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card" aria-labelledby="protHeading">
+          <div class="card-head">
+            <h2 id="protHeading">2. 30-Day Scheme Protection</h2>
+            <span class="law-tag">Housing Act 2004</span>
+          </div>
+
+          <div class="field">
+            <label for="paidDate">Date deposit paid / received (Day 1)</label>
+            <input id="paidDate" type="date">
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="statusLabel">Protection status</span>
+            <div class="seg seg-3" role="group" aria-labelledby="statusLabel">
+              <button id="statusProtected" type="button" aria-pressed="false">Protected</button>
+              <button id="statusUnprotected" type="button" aria-pressed="false">Not protected</button>
+              <button id="statusUnsure" type="button" aria-pressed="true">Unsure</button>
+            </div>
+          </div>
+
+          <div id="protectionDetails" class="sub-panel" hidden>
+            <div class="field-row">
+              <div class="field grow">
+                <label for="protectedDate">Date protected</label>
+                <input id="protectedDate" type="date">
+              </div>
+              <div class="field grow">
+                <label for="scheme">Approved scheme</label>
+                <select id="scheme">
+                  <option value="">Not confirmed</option>
+                  <option value="DPS">DPS (Deposit Protection Service)</option>
+                  <option value="TDS">TDS (Tenancy Deposit Scheme)</option>
+                  <option value="MyDeposits">MyDeposits</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label" id="piLabel">Prescribed Information served within 30 days?</span>
+              <div class="seg seg-3" role="group" aria-labelledby="piLabel">
+                <button id="piYes" type="button" aria-pressed="false">Yes</button>
+                <button id="piNo" type="button" aria-pressed="false">No</button>
+                <button id="piUnsure" type="button" aria-pressed="true">Unsure</button>
+              </div>
+            </div>
+          </div>
+
+          <dl class="mini-grid mini-grid-2" aria-live="polite">
+            <div>
+              <dt>Day 30 statutory deadline</dt>
+              <dd id="deadlineOut" class="num">—</dd>
+            </div>
+            <div>
+              <dt>Protection timing</dt>
+              <dd id="timingOut" class="num">—</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <div class="column-outputs">
+        <section class="card verdict-card" aria-labelledby="verdictHeading" aria-live="polite">
+          <div class="card-head">
+            <h2 id="verdictHeading">3. Audit Verdict</h2>
+            <button id="shareAudit" type="button" class="btn-secondary btn-compact">Share summary</button>
+          </div>
+
+          <div id="verdictBanner" class="verdict-banner" data-tone="neutral">
+            <span id="verdictBadge" class="status-pill">Ready</span>
+            <p id="verdictHeadline" class="verdict-title">Enter rent, deposit, or payment date</p>
+            <p id="verdictLead" class="verdict-lead">Your figures stay strictly in this browser. Select a sample above to preview an audit immediately.</p>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric">
+              <span class="metric-label">Legal deposit cap</span>
+              <strong id="metricCap" class="metric-value num">—</strong>
+              <span id="metricCapNote" class="metric-note">5 wks &lt; £50k/yr · 6 wks ≥ £50k/yr</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Over-cap payment</span>
+              <strong id="metricExcess" class="metric-value num">—</strong>
+              <span id="metricExcessNote" class="metric-note">Rounded down to nearest penny</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">30-day deadline</span>
+              <strong id="metricDeadline" class="metric-value num">—</strong>
+              <span id="metricDeadlineNote" class="metric-note">Day 1 = receipt date (s.213)</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Court claim range (s.214)</span>
+              <strong id="metricPenalty" class="metric-value num">—</strong>
+              <span id="metricPenaltyNote" class="metric-note">1× to 3× deposit if rules missed</span>
+            </div>
+          </div>
+
+          <ul id="findingsList" class="findings-list"></ul>
+
+          <p class="disclaimer">
+            <strong>Disclaimer:</strong> Local calculation only — indicative reference under the Tenant Fees Act 2019 (Schedule 1) &amp; Housing Act 2004 (ss. 213–214) for England, not formal legal advice.
+          </p>
+        </section>
+
+        <section class="card letter-card" aria-labelledby="letterHeading">
+          <div class="card-head">
+            <h2 id="letterHeading">4. Formal Enquiry Letter</h2>
+            <span id="letterFocus" class="law-tag">Tailored draft</span>
+          </div>
+
+          <div class="field-grid-3">
+            <div class="field">
+              <label for="tenantName">Your name (optional)</label>
+              <input id="tenantName" type="text" autocomplete="name" placeholder="e.g. Alex Taylor">
+            </div>
+            <div class="field">
+              <label for="landlordName">Landlord / Agent</label>
+              <input id="landlordName" type="text" placeholder="e.g. Oakridge Lettings">
+            </div>
+            <div class="field">
+              <label for="propertyAddress">Rental address</label>
+              <input id="propertyAddress" type="text" autocomplete="street-address" placeholder="e.g. Flat 2, 14 High St">
+            </div>
+          </div>
+
+          <textarea id="letterPreview" readonly rows="13" aria-label="Formal enquiry letter"></textarea>
+
+          <div class="letter-actions">
+            <button id="copyLetter" type="button" class="btn-primary">Copy enquiry letter</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3>Statutory Rules (England)</h3>
+      <p><strong>5-week / 6-week deposit cap:</strong> Under the <strong>Tenant Fees Act 2019 (Schedule 1)</strong>, the maximum tenancy deposit is <strong>5 weeks' rent</strong> when annual rent is under £50,000, or <strong>6 weeks' rent</strong> when annual rent is £50,000 or more. One week's rent is calculated as <strong>annual rent ÷ 52</strong>, rounded down to the nearest penny to stay strictly within the statutory limit.</p>
+      <p><strong>30-day deposit protection:</strong> Under the <strong>Housing Act 2004 (ss. 213–214)</strong>, a landlord or letting agent must protect your Assured Shorthold Tenancy (AST) deposit in a government-approved scheme (<strong>DPS</strong>, <strong>TDS</strong>, or <strong>MyDeposits</strong>) and serve the <strong>Prescribed Information</strong> within <strong>30 days beginning with the date the deposit is received</strong> (Day 1 is the receipt date, so Day 30 is 29 calendar days later).</p>
+      <p><strong>Penalties &amp; Section 21:</strong> Failing to protect the deposit or serve the Prescribed Information within 30 days can entitle a tenant to a court order for <strong>1× to 3× the deposit</strong> in compensation and prevents the landlord from serving a valid <strong>Section 21 notice</strong> until the breach is resolved.</p>
+      <p><strong>Scope &amp; disclaimer:</strong> Designed for <strong>GB / England</strong> residential AST rules (Wales has similar Housing Act 2004 30-day protection and the Renting Homes (Fees etc.) (Wales) Act 2019; Scotland and Northern Ireland operate separate schemes and rules). <strong>Local calculation only — indicative reference, not formal legal advice.</strong></p>
+      <p><strong>100% local privacy:</strong> Calculations, dates, names, and letters stay strictly in your browser storage. Nothing is uploaded or included in analytics.</p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-deposit-check&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Hard region-locked (GB / England) Beta release: en-GB British English UI.
+const messages = {
+  "en": {
+    "name": "English (UK)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "exploreApps": "Explore other apps by TaiOne ↗",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure statutory audit engine (Tenant Fees Act 2019 & Housing Act 2004, England).
+// Exported in Node for unit testing while remaining standalone in browser/offline HTML.
+const GBP = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+const STORAGE_KEY = 'uk-deposit-check.state.v1';
+const SCHEMA_VERSION = 1;
+const ANNUAL_THRESHOLD_PENCE = 5000000; // £50,000.00 in pence
+const MS_PER_DAY = 86400000;
+
+function toPence(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) return null;
+  return Math.round(n * 100);
+}
+
+function formatPence(pence) {
+  if (!Number.isFinite(pence)) return '—';
+  return GBP.format(pence / 100);
+}
+
+function parseIsoDateUtc(iso) {
+  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  const ts = Date.UTC(y, m - 1, d);
+  const check = new Date(ts);
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) return null;
+  return ts;
+}
+
+function formatUkDate(ts) {
+  if (!Number.isFinite(ts)) return '—';
+  const d = new Date(ts);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${String(d.getUTCDate()).padStart(2, '0')} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+function addUtcDays(ts, days) {
+  return ts + days * MS_PER_DAY;
+}
+
+function calculateDepositCap(rentInput, rentPeriod, depositInput) {
+  const rentPence = rentInput !== '' && rentInput !== null && rentInput !== undefined ? toPence(rentInput) : null;
+  const depositPence = depositInput !== '' && depositInput !== null && depositInput !== undefined ? toPence(depositInput) : null;
+
+  if (rentPence === null || rentPence <= 0) {
+    return {
+      hasRent: false,
+      depositPence,
+      annualPence: null,
+      capWeeks: null,
+      capPence: null,
+      hasFraction: false,
+      overCap: false,
+      excessPence: 0
+    };
+  }
+
+  const annualPence = rentPeriod === 'weekly' ? rentPence * 52 : rentPence * 12;
+  const capWeeks = annualPence >= ANNUAL_THRESHOLD_PENCE ? 6 : 5;
+  // Exact Schedule 1 ceiling in pence: floor(annualPence * capWeeks / 52)
+  const numerator = annualPence * capWeeks;
+  const capPence = Math.floor(numerator / 52);
+  const hasFraction = numerator % 52 !== 0;
+
+  let overCap = false;
+  let excessPence = 0;
+  if (depositPence !== null && depositPence > 0) {
+    overCap = depositPence * 52 > numerator;
+    excessPence = overCap ? Math.max(0, depositPence - capPence) : 0;
+  }
+
+  return {
+    hasRent: true,
+    rentPence,
+    rentPeriod,
+    depositPence,
+    annualPence,
+    capWeeks,
+    capPence,
+    hasFraction,
+    overCap,
+    excessPence
+  };
+}
+
+function calculateProtection(paidDateIso, protectionStatus, protectedDateIso, scheme, prescribedServed, todayIso) {
+  const paidTs = parseIsoDateUtc(paidDateIso);
+  const protectedTs = parseIsoDateUtc(protectedDateIso);
+  const todayTs = parseIsoDateUtc(todayIso) ?? Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+
+  if (paidTs === null) {
+    return {
+      hasPaidDate: false,
+      deadlineTs: null,
+      daysElapsed: null,
+      daysLate: 0,
+      lateProtection: false,
+      unprotectedAfterDeadline: false,
+      missingPi: protectionStatus === 'protected' && prescribedServed === 'no',
+      protectionBreach: false,
+      needsCheck: protectionStatus === 'unsure' || (protectionStatus === 'protected' && prescribedServed === 'unsure')
+    };
+  }
+
+  // Housing Act 2004 s.213: "within the period of 30 days beginning with the date on which the deposit is received"
+  // Day 1 = receipt date, so Day 30 = receipt date + 29 calendar days.
+  const deadlineTs = addUtcDays(paidTs, 29);
+  const daysElapsed = Math.floor((todayTs - paidTs) / MS_PER_DAY) + 1;
+  const daysRemaining = Math.floor((deadlineTs - todayTs) / MS_PER_DAY);
+
+  let protectedDayNumber = null;
+  let daysLate = 0;
+  let lateProtection = false;
+  let unprotectedAfterDeadline = false;
+  let missingPi = false;
+
+  if (protectionStatus === 'protected') {
+    if (protectedTs !== null) {
+      protectedDayNumber = Math.floor((protectedTs - paidTs) / MS_PER_DAY) + 1;
+      if (protectedTs > deadlineTs) {
+        lateProtection = true;
+        daysLate = Math.floor((protectedTs - deadlineTs) / MS_PER_DAY);
+      }
+    }
+    if (prescribedServed === 'no') {
+      missingPi = true;
+    }
+  } else if (protectionStatus === 'unprotected') {
+    if (todayTs > deadlineTs) {
+      unprotectedAfterDeadline = true;
+      daysLate = Math.floor((todayTs - deadlineTs) / MS_PER_DAY);
+    }
+  } else {
+    // Unsure status: if deadline has already passed, tenant should urgently verify protection
+    if (todayTs > deadlineTs) {
+      daysLate = Math.floor((todayTs - deadlineTs) / MS_PER_DAY);
+    }
+  }
+
+  const protectionBreach = lateProtection || unprotectedAfterDeadline || missingPi;
+  const needsCheck = !protectionBreach && (
+    protectionStatus === 'unsure' ||
+    (protectionStatus === 'unprotected' && todayTs <= deadlineTs) ||
+    (protectionStatus === 'protected' && (protectedTs === null || prescribedServed === 'unsure' || !scheme))
+  );
+
+  return {
+    hasPaidDate: true,
+    paidTs,
+    deadlineTs,
+    daysElapsed,
+    daysRemaining,
+    protectedTs,
+    protectedDayNumber,
+    daysLate,
+    lateProtection,
+    unprotectedAfterDeadline,
+    missingPi,
+    protectionBreach,
+    needsCheck,
+    scheme: scheme || '',
+    protectionStatus,
+    prescribedServed
+  };
+}
+
+function evaluateAudit(state, todayIso) {
+  const cap = calculateDepositCap(state.rentAmount, state.rentPeriod, state.depositAmount);
+  const prot = calculateProtection(
+    state.paidDate,
+    state.protectionStatus,
+    state.protectedDate,
+    state.scheme,
+    state.prescribedServed,
+    todayIso
+  );
+
+  const hasDeposit = cap.depositPence !== null && cap.depositPence > 0;
+  const hasAny = cap.hasRent || hasDeposit || prot.hasPaidDate;
+
+  const findings = [];
+  if (cap.overCap) {
+    findings.push(
+      `Deposit exceeds the ${cap.capWeeks}-week statutory cap (${formatPence(cap.capPence)}) by ${formatPence(cap.excessPence)}. The excess is a prohibited payment under the Tenant Fees Act 2019.`
+    );
+  } else if (cap.hasRent && hasDeposit) {
+    findings.push(
+      `Deposit (${formatPence(cap.depositPence)}) is within the ${cap.capWeeks}-week statutory cap of ${formatPence(cap.capPence)}.`
+    );
+  }
+
+  if (prot.lateProtection) {
+    findings.push(
+      `Protected on Day ${prot.protectedDayNumber} (${formatUkDate(prot.protectedTs)}), which is ${prot.daysLate} day${prot.daysLate === 1 ? '' : 's'} after the 30-day deadline (${formatUkDate(prot.deadlineTs)}).`
+    );
+  } else if (prot.unprotectedAfterDeadline) {
+    findings.push(
+      `30-day statutory deadline (${formatUkDate(prot.deadlineTs)}) passed ${prot.daysLate} day${prot.daysLate === 1 ? '' : 's'} ago without protection.`
+    );
+  } else if (prot.hasPaidDate && prot.protectionStatus === 'unprotected') {
+    findings.push(
+      `Not yet protected — statutory Day 30 deadline is ${formatUkDate(prot.deadlineTs)} (${Math.max(0, prot.daysRemaining)} day${prot.daysRemaining === 1 ? '' : 's'} remaining).`
+    );
+  } else if (prot.hasPaidDate && prot.protectionStatus === 'protected' && prot.protectedTs !== null) {
+    findings.push(
+      `Protected on Day ${prot.protectedDayNumber} (${formatUkDate(prot.protectedTs)}), within the 30-day deadline (${formatUkDate(prot.deadlineTs)}).`
+    );
+  } else if (prot.hasPaidDate && prot.protectionStatus === 'unsure') {
+    findings.push(
+      prot.daysLate > 0
+        ? `30-day deadline (${formatUkDate(prot.deadlineTs)}) has passed — request written proof of protection and Prescribed Information.`
+        : `30-day statutory deadline is ${formatUkDate(prot.deadlineTs)} — confirm scheme certificate and Prescribed Information.`
+    );
+  }
+
+  if (prot.missingPi) {
+    findings.push(
+      'Prescribed Information was not served within 30 days — a statutory breach under Housing Act 2004 s.213(6) even if the money was protected on time.'
+    );
+  } else if (prot.protectionStatus === 'protected' && prot.prescribedServed === 'unsure') {
+    findings.push(
+      'Prescribed Information status is unconfirmed — check your tenancy emails or paperwork for the scheme certificate and terms.'
+    );
+  }
+
+  if (cap.overCap || prot.protectionBreach) {
+    findings.push(
+      'A valid Section 21 notice generally cannot be served while an unlawful excess deposit or a deposit protection breach remains unremedied.'
+    );
+  }
+
+  let tone = 'neutral';
+  let badge = 'Ready';
+  let headline = 'Enter rent, deposit, or payment date';
+  let lead = 'Your figures stay strictly in this browser. Select a sample above to preview an audit immediately.';
+
+  if (hasAny) {
+    if (cap.overCap && prot.protectionBreach) {
+      tone = 'breach';
+      badge = 'Multiple breaches';
+      headline = 'Excess deposit & 30-day protection breach';
+      lead = `Prohibited excess of ${formatPence(cap.excessPence)} plus non-compliance with Housing Act 2004 deposit protection rules.`;
+    } else if (cap.overCap) {
+      tone = 'breach';
+      badge = 'Cap breach';
+      headline = `Deposit exceeds ${cap.capWeeks}-week legal cap`;
+      lead = `Excess of ${formatPence(cap.excessPence)} is a prohibited payment under the Tenant Fees Act 2019 and must be refunded.`;
+    } else if (prot.protectionBreach) {
+      tone = 'breach';
+      badge = 'Protection breach';
+      headline = '30-day statutory protection rule missed';
+      lead = 'Under Housing Act 2004 s.214, a court can order return/protection of the deposit plus 1× to 3× compensation.';
+    } else if (prot.needsCheck || (cap.hasRent && !hasDeposit) || (!cap.hasRent && hasDeposit)) {
+      tone = 'warn';
+      badge = 'Check needed';
+      headline = 'Confirmation needed to complete audit';
+      lead = 'Some figures or protection details are unconfirmed — use the enquiry letter to request written verification.';
+    } else {
+      tone = 'pass';
+      badge = 'Compliant';
+      headline = 'Within cap & 30-day rules met';
+      lead = 'Based on the figures entered, the deposit meets the statutory cap and 30-day protection rules.';
+    }
+  }
+
+  return { cap, prot, hasAny, hasDeposit, tone, badge, headline, lead, findings };
+}
+
+function buildEnquiryLetter(state, audit, todayIso) {
+  const tenant = (state.tenantName || '').trim() || '[Your Full Name]';
+  const landlord = (state.landlordName || '').trim() || '[Landlord / Letting Agent Name]';
+  const property = (state.propertyAddress || '').trim() || '[Rental Property Address]';
+  const dateLabel = formatUkDate(parseIsoDateUtc(todayIso) ?? Date.now());
+  const { cap, prot } = audit;
+
+  const lines = [
+    `Date: ${dateLabel}`,
+    `To: ${landlord}`,
+    `Property: ${property}`,
+    ''
+  ];
+
+  const hasCapIssue = cap.overCap;
+  const hasProtIssue = prot.protectionBreach;
+  const hasUnsureProt = prot.hasPaidDate && prot.protectionStatus !== 'protected';
+
+  let subject = 'Subject: Tenancy Deposit Verification Request';
+  if (hasCapIssue && (hasProtIssue || hasUnsureProt)) {
+    subject = 'Subject: Formal Notice — Excess Tenancy Deposit Refund & Deposit Protection Enquiry';
+  } else if (hasCapIssue) {
+    subject = 'Subject: Formal Request for Refund of Prohibited Excess Tenancy Deposit (Tenant Fees Act 2019)';
+  } else if (hasProtIssue) {
+    subject = 'Subject: Formal Notice — Late / Missing Tenancy Deposit Protection (Housing Act 2004)';
+  } else if (hasUnsureProt || (prot.protectionStatus === 'protected' && prot.prescribedServed !== 'yes')) {
+    subject = 'Subject: Request for Tenancy Deposit Scheme Reference & Prescribed Information';
+  }
+
+  lines.push(subject, '', `Dear ${landlord},`, '');
+  lines.push(`I am writing regarding the tenancy deposit for ${property}.`, '');
+
+  if (hasCapIssue) {
+    const periodWord = cap.rentPeriod === 'weekly' ? 'weekly' : 'monthly';
+    lines.push(
+      `1. Statutory Deposit Cap (Tenant Fees Act 2019, Schedule 1)`,
+      `Based on the ${periodWord} rent of ${formatPence(cap.rentPence)} (annual rent of ${formatPence(cap.annualPence)}), the legal maximum tenancy deposit is capped at ${cap.capWeeks} weeks' rent (${formatPence(cap.capPence)}).`,
+      `As ${formatPence(cap.depositPence)} was paid/requested, there is an excess of ${formatPence(cap.excessPence)}, which constitutes a prohibited payment under the Tenant Fees Act 2019.`,
+      `Please refund the excess sum of ${formatPence(cap.excessPence)} within 14 days and confirm in writing once processed.`,
+      ''
+    );
+  }
+
+  if (hasProtIssue || hasUnsureProt || (prot.protectionStatus === 'protected' && prot.prescribedServed !== 'yes')) {
+    const itemNum = hasCapIssue ? '2' : '1';
+    lines.push(`${itemNum}. Tenancy Deposit Protection & Prescribed Information (Housing Act 2004, ss. 213–214)`);
+    if (prot.hasPaidDate) {
+      lines.push(
+        `The deposit${audit.hasDeposit ? ` of ${formatPence(cap.depositPence)}` : ''} was received on ${formatUkDate(prot.paidTs)}, giving a 30-day statutory deadline of ${formatUkDate(prot.deadlineTs)}.`
+      );
+    }
+    if (prot.lateProtection) {
+      lines.push(
+        `According to my records, the deposit was protected on ${formatUkDate(prot.protectedTs)} (Day ${prot.protectedDayNumber}, ${prot.daysLate} day${prot.daysLate === 1 ? '' : 's'} after the statutory deadline).`
+      );
+    } else if (prot.unprotectedAfterDeadline) {
+      lines.push(
+        `The 30-day statutory deadline has passed and I have not received confirmation that the deposit is protected in a government-approved scheme (DPS, TDS, or MyDeposits).`
+      );
+    } else if (prot.missingPi) {
+      lines.push(
+        `Although the deposit has been registered, the statutory Prescribed Information has not been served within the 30-day window.`
+      );
+    } else {
+      lines.push(
+        `Please confirm in writing which government-approved scheme (DPS, TDS, or MyDeposits) holds the deposit, provide the deposit protection reference/certificate, and supply the Prescribed Information.`
+      );
+    }
+    if (hasProtIssue) {
+      lines.push(
+        `Under section 214 of the Housing Act 2004, failure to comply within 30 days entitles a tenant to apply to the County Court for return or protection of the deposit plus statutory compensation of 1× to 3× the deposit amount${audit.hasDeposit ? ` (${formatPence(cap.depositPence)} to ${formatPence(cap.depositPence * 3)})` : ''}.`
+      );
+    }
+    lines.push(
+      'Please reply within 14 days with your proposals to resolve this matter without formal proceedings.',
+      ''
+    );
+  } else if (!hasCapIssue) {
+    lines.push(
+      `Please confirm our tenancy deposit record for our files, including the scheme name${prot.scheme ? ` (${prot.scheme})` : ''}, deposit protection reference number, and confirmation that the Prescribed Information has been served.`,
+      ''
+    );
+  }
+
+  lines.push('Yours faithfully,', '', tenant);
+  return lines.join('\n');
+}
+
+function defaultState() {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    rentAmount: '',
+    rentPeriod: 'monthly',
+    depositAmount: '',
+    paidDate: '',
+    protectionStatus: 'unsure',
+    protectedDate: '',
+    scheme: '',
+    prescribedServed: 'unsure',
+    tenantName: '',
+    landlordName: '',
+    propertyAddress: ''
+  };
+}
+
+if (typeof document !== 'undefined') {
+  const el = id => document.getElementById(id);
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  const toastText = el('toastText');
+  const toastUndo = el('toastUndo');
+  let toastTimer = 0;
+  let undoSnapshot = null;
+
+  function showToast(message, durationMs = 1800, undoHandler = null) {
+    if (!toast || !toastText) return;
+    clearTimeout(toastTimer);
+    toastText.textContent = String(message ?? '');
+    if (undoHandler && toastUndo) {
+      toastUndo.hidden = false;
+      toast.classList.add('has-undo');
+      toastUndo.onclick = () => {
+        clearTimeout(toastTimer);
+        hideToast();
+        undoHandler();
+      };
+    } else if (toastUndo) {
+      toastUndo.hidden = true;
+      toast.classList.remove('has-undo');
+      toastUndo.onclick = null;
+    }
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(hideToast, durationMs);
+  }
+
+  function hideToast() {
+    if (!toast) return;
+    toast.classList.remove('show', 'has-undo');
+    if (toastUndo) {
+      toastUndo.hidden = true;
+      toastUndo.onclick = null;
+    }
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }
+
+  function showFatalFallback() {
+    const banner = el('fatalFallback');
+    if (banner) banner.hidden = false;
+  }
+
+  window.addEventListener('error', showFatalFallback);
+  window.addEventListener('unhandledrejection', showFatalFallback);
+
+  const verNode = el('version');
+  if (verNode) {
+    verNode.textContent = '';
+    const rel = document.createTextNode((typeof RELEASE === 'string' ? RELEASE : 'v001') + ' · Beta ');
+    const authorSpan = document.createElement('span');
+    authorSpan.textContent = 'by TaiOne';
+    verNode.append(rel, authorSpan);
+  }
+
+  function translate() {
+    const code = 'en';
+    const t = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = 'ltr';
+    el('help')?.setAttribute('aria-label', t.help);
+    el('close')?.setAttribute('aria-label', t.close);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key]) node.textContent = t[key];
+    }
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'uk-deposit-check', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+  }
+
+  function loadState() {
+    const base = defaultState();
+    try {
+      const raw = localStorage.getItem('archive:uk-deposit-check:v001:' + STORAGE_KEY);
+      if (!raw) return base;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return base;
+      if (typeof parsed.rentAmount === 'string') base.rentAmount = parsed.rentAmount;
+      if (parsed.rentPeriod === 'monthly' || parsed.rentPeriod === 'weekly') base.rentPeriod = parsed.rentPeriod;
+      if (typeof parsed.depositAmount === 'string') base.depositAmount = parsed.depositAmount;
+      if (typeof parsed.paidDate === 'string') base.paidDate = parsed.paidDate;
+      if (['protected', 'unprotected', 'unsure'].includes(parsed.protectionStatus)) base.protectionStatus = parsed.protectionStatus;
+      if (typeof parsed.protectedDate === 'string') base.protectedDate = parsed.protectedDate;
+      if (['', 'DPS', 'TDS', 'MyDeposits'].includes(parsed.scheme)) base.scheme = parsed.scheme;
+      if (['yes', 'no', 'unsure'].includes(parsed.prescribedServed)) base.prescribedServed = parsed.prescribedServed;
+      if (typeof parsed.tenantName === 'string') base.tenantName = parsed.tenantName;
+      if (typeof parsed.landlordName === 'string') base.landlordName = parsed.landlordName;
+      if (typeof parsed.propertyAddress === 'string') base.propertyAddress = parsed.propertyAddress;
+    } catch {}
+    return base;
+  }
+
+  function saveState(next) {
+    try {
+      localStorage.setItem('archive:uk-deposit-check:v001:' + STORAGE_KEY, JSON.stringify({ ...next, schemaVersion: SCHEMA_VERSION }));
+    } catch {}
+  }
+
+  let state = loadState();
+
+  function todayIsoLocal() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function isoOffsetDays(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  window.hasUserInput = () => Boolean(
+    state.rentAmount || state.depositAmount || state.paidDate ||
+    state.tenantName || state.landlordName || state.propertyAddress
+  );
+
+  function syncInputsFromState() {
+    el('rentAmount').value = state.rentAmount;
+    el('depositAmount').value = state.depositAmount;
+    el('paidDate').value = state.paidDate;
+    el('protectedDate').value = state.protectedDate;
+    el('scheme').value = state.scheme;
+    el('tenantName').value = state.tenantName;
+    el('landlordName').value = state.landlordName;
+    el('propertyAddress').value = state.propertyAddress;
+
+    el('periodMonthly').setAttribute('aria-pressed', String(state.rentPeriod === 'monthly'));
+    el('periodWeekly').setAttribute('aria-pressed', String(state.rentPeriod === 'weekly'));
+
+    el('statusProtected').setAttribute('aria-pressed', String(state.protectionStatus === 'protected'));
+    el('statusUnprotected').setAttribute('aria-pressed', String(state.protectionStatus === 'unprotected'));
+    el('statusUnsure').setAttribute('aria-pressed', String(state.protectionStatus === 'unsure'));
+
+    el('piYes').setAttribute('aria-pressed', String(state.prescribedServed === 'yes'));
+    el('piNo').setAttribute('aria-pressed', String(state.prescribedServed === 'no'));
+    el('piUnsure').setAttribute('aria-pressed', String(state.prescribedServed === 'unsure'));
+
+    el('protectionDetails').hidden = state.protectionStatus !== 'protected';
+  }
+
+  function render() {
+    const todayIso = todayIsoLocal();
+    const audit = evaluateAudit(state, todayIso);
+    const { cap, prot } = audit;
+
+    el('annualRentOut').textContent = cap.hasRent ? formatPence(cap.annualPence) : '—';
+    el('capTierOut').textContent = cap.hasRent ? `${cap.capWeeks} weeks` : '—';
+    el('capAmountOut').textContent = cap.hasRent ? formatPence(cap.capPence) : '—';
+    if (!cap.hasRent || !audit.hasDeposit) {
+      el('capDiffOut').textContent = '—';
+    } else if (cap.overCap) {
+      el('capDiffOut').textContent = `+${formatPence(cap.excessPence)} over`;
+    } else {
+      el('capDiffOut').textContent = 'Within cap';
+    }
+
+    el('deadlineOut').textContent = prot.hasPaidDate ? formatUkDate(prot.deadlineTs) : '—';
+    if (!prot.hasPaidDate) {
+      el('timingOut').textContent = '—';
+    } else if (prot.protectionStatus === 'protected' && prot.protectedTs !== null) {
+      el('timingOut').textContent = prot.lateProtection
+        ? `Day ${prot.protectedDayNumber} (${prot.daysLate}d late)`
+        : `Day ${prot.protectedDayNumber} (on time)`;
+    } else if (prot.protectionStatus === 'protected') {
+      el('timingOut').textContent = 'Enter protected date';
+    } else if (prot.daysLate > 0) {
+      el('timingOut').textContent = `${prot.daysLate}d past deadline`;
+    } else {
+      el('timingOut').textContent = `${Math.max(0, prot.daysRemaining)}d remaining`;
+    }
+
+    const banner = el('verdictBanner');
+    banner.dataset.tone = audit.tone;
+    el('verdictBadge').textContent = audit.badge;
+    el('verdictHeadline').textContent = audit.headline;
+    el('verdictLead').textContent = audit.lead;
+
+    el('metricCap').textContent = cap.hasRent ? formatPence(cap.capPence) : '—';
+    el('metricCapNote').textContent = cap.hasRent
+      ? `${cap.capWeeks} wks · ${formatPence(cap.annualPence)}/yr${cap.hasFraction ? ' (floored to 1p)' : ''}`
+      : '5 wks < £50k/yr · 6 wks ≥ £50k/yr';
+
+    if (cap.hasRent && audit.hasDeposit) {
+      el('metricExcess').textContent = cap.overCap ? formatPence(cap.excessPence) : '£0.00';
+      el('metricExcessNote').textContent = cap.overCap ? 'Prohibited payment (refund due)' : 'Compliant with Schedule 1';
+    } else {
+      el('metricExcess').textContent = '—';
+      el('metricExcessNote').textContent = 'Rounded down to nearest penny';
+    }
+
+    el('metricDeadline').textContent = prot.hasPaidDate ? formatUkDate(prot.deadlineTs) : '—';
+    el('metricDeadlineNote').textContent = prot.hasPaidDate
+      ? '30 days from receipt (Day 1 = paid date)'
+      : 'Day 1 = receipt date (s.213)';
+
+    if (prot.protectionBreach && audit.hasDeposit) {
+      el('metricPenalty').textContent = `${formatPence(cap.depositPence)}–${formatPence(cap.depositPence * 3)}`;
+      el('metricPenaltyNote').textContent = '1× to 3× deposit (Housing Act s.214)';
+    } else if (prot.protectionBreach) {
+      el('metricPenalty').textContent = '1×–3× deposit';
+      el('metricPenaltyNote').textContent = 'Enter deposit to calculate £ range';
+    } else if (prot.needsCheck && prot.hasPaidDate) {
+      el('metricPenalty').textContent = 'Pending check';
+      el('metricPenaltyNote').textContent = '1×–3× applies if deadline missed';
+    } else if (prot.hasPaidDate && prot.protectionStatus === 'protected') {
+      el('metricPenalty').textContent = 'Not triggered';
+      el('metricPenaltyNote').textContent = 'Protection & PI within 30 days';
+    } else {
+      el('metricPenalty').textContent = '—';
+      el('metricPenaltyNote').textContent = '1× to 3× deposit if rules missed';
+    }
+
+    const list = el('findingsList');
+    list.replaceChildren();
+    for (const item of audit.findings) {
+      const li = document.createElement('li');
+      li.textContent = item;
+      list.append(li);
+    }
+
+    let focusLabel = 'Verification draft';
+    if (cap.overCap && prot.protectionBreach) focusLabel = 'Excess refund + s.214 breach';
+    else if (cap.overCap) focusLabel = 'Excess refund request';
+    else if (prot.protectionBreach) focusLabel = '30-day breach notice';
+    el('letterFocus').textContent = focusLabel;
+    el('letterPreview').value = buildEnquiryLetter(state, audit, todayIso);
+  }
+
+  function updateField(patch) {
+    state = { ...state, ...patch };
+    saveState(state);
+    syncInputsFromState();
+    render();
+  }
+
+  el('rentAmount').oninput = e => updateField({ rentAmount: e.target.value });
+  el('depositAmount').oninput = e => updateField({ depositAmount: e.target.value });
+  el('paidDate').oninput = e => updateField({ paidDate: e.target.value });
+  el('protectedDate').oninput = e => updateField({ protectedDate: e.target.value });
+  el('scheme').onchange = e => updateField({ scheme: e.target.value });
+  el('tenantName').oninput = e => updateField({ tenantName: e.target.value });
+  el('landlordName').oninput = e => updateField({ landlordName: e.target.value });
+  el('propertyAddress').oninput = e => updateField({ propertyAddress: e.target.value });
+
+  el('periodMonthly').onclick = () => updateField({ rentPeriod: 'monthly' });
+  el('periodWeekly').onclick = () => updateField({ rentPeriod: 'weekly' });
+
+  el('statusProtected').onclick = () => updateField({ protectionStatus: 'protected' });
+  el('statusUnprotected').onclick = () => updateField({ protectionStatus: 'unprotected' });
+  el('statusUnsure').onclick = () => updateField({ protectionStatus: 'unsure' });
+
+  el('piYes').onclick = () => updateField({ prescribedServed: 'yes' });
+  el('piNo').onclick = () => updateField({ prescribedServed: 'no' });
+  el('piUnsure').onclick = () => updateField({ prescribedServed: 'unsure' });
+
+  el('presetBreach').onclick = () => {
+    updateField({
+      rentAmount: '1500',
+      rentPeriod: 'monthly',
+      depositAmount: '2100',
+      paidDate: isoOffsetDays(-45),
+      protectionStatus: 'protected',
+      protectedDate: isoOffsetDays(-6),
+      scheme: 'DPS',
+      prescribedServed: 'no'
+    });
+    showToast('Loaded over-cap & late sample');
+  };
+
+  el('presetSixWeek').onclick = () => {
+    updateField({
+      rentAmount: '4500',
+      rentPeriod: 'monthly',
+      depositAmount: '6000',
+      paidDate: isoOffsetDays(-12),
+      protectionStatus: 'unsure',
+      protectedDate: '',
+      scheme: '',
+      prescribedServed: 'unsure'
+    });
+    showToast('Loaded £50k+ (6-week) sample');
+  };
+
+  el('presetCompliant').onclick = () => {
+    updateField({
+      rentAmount: '1400',
+      rentPeriod: 'monthly',
+      depositAmount: '1600',
+      paidDate: isoOffsetDays(-20),
+      protectionStatus: 'protected',
+      protectedDate: isoOffsetDays(-14),
+      scheme: 'TDS',
+      prescribedServed: 'yes'
+    });
+    showToast('Loaded compliant sample');
+  };
+
+  el('clearAll').onclick = () => {
+    undoSnapshot = { ...state };
+    state = defaultState();
+    try { localStorage.removeItem('archive:uk-deposit-check:v001:' + STORAGE_KEY); } catch {}
+    syncInputsFromState();
+    render();
+    showToast('Cleared all inputs', 4500, () => {
+      if (!undoSnapshot) return;
+      state = undoSnapshot;
+      undoSnapshot = null;
+      saveState(state);
+      syncInputsFromState();
+      render();
+      showToast('Restored inputs');
+    });
+  };
+
+  el('copyLetter').onclick = async () => {
+    const text = el('letterPreview').value;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        showToast('Enquiry letter copied');
+        return;
+      }
+    } catch {}
+    const box = el('letterPreview');
+    box.focus();
+    box.select();
+    try {
+      document.execCommand('copy');
+      showToast('Enquiry letter copied');
+    } catch {
+      showToast('Select and copy the letter text');
+    }
+  };
+
+  el('shareAudit').onclick = async () => {
+    const audit = evaluateAudit(state, todayIsoLocal());
+    const { cap, prot } = audit;
+    const summaryLines = [
+      'UK Deposit Cap Auditor (GB / England)',
+      `Verdict: ${audit.headline}`,
+      cap.hasRent ? `Legal cap: ${formatPence(cap.capPence)} (${cap.capWeeks} weeks on ${formatPence(cap.annualPence)}/yr)` : null,
+      cap.overCap ? `Over-cap prohibited excess: ${formatPence(cap.excessPence)}` : null,
+      prot.hasPaidDate ? `30-day protection deadline: ${formatUkDate(prot.deadlineTs)}` : null,
+      'Check your deposit locally: https://peterkuo.github.io/uk-deposit-check/'
+    ].filter(Boolean).join('\n');
+
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'UK Deposit Cap Auditor', text: summaryLines });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(summaryLines);
+        showToast('Audit summary copied');
+        return;
+      }
+    } catch {}
+    showToast('Unable to share on this browser');
+  };
+
+  el('recoverReset').onclick = () => {
+    try { localStorage.removeItem('archive:uk-deposit-check:v001:' + STORAGE_KEY); } catch {}
+    state = defaultState();
+    syncInputsFromState();
+    render();
+    const banner = el('fatalFallback');
+    if (banner) banner.hidden = true;
+  };
+
+  el('help').onclick = () => dialog.showModal();
+  document.addEventListener('keydown', e => {
+    if (e.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && !dialog.open) {
+      e.preventDefault();
+      dialog.showModal();
+    }
+  });
+
+  translate();
+  syncInputsFromState();
+  render();
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    calculateDepositCap,
+    calculateProtection,
+    evaluateAudit,
+    buildEnquiryLetter,
+    parseIsoDateUtc,
+    formatUkDate,
+    formatPence
+  };
+}
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'uk-deposit-check-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
