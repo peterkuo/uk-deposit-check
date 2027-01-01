@@ -1,0 +1,59 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "UK-DEPOSIT-GBP: Strict non-negative GBP amount parser (2 decimal places / pence, ungrouped, unsigned)",
+      "regional": true
+    },
+    "monthlyRentField": {
+      "kind": "field",
+      "basis": "Monthly rent in GBP (0.01..1000000.00, ungrouped, <=2dp; >0 required)",
+      "regional": true
+    },
+    "depositPaidField": {
+      "kind": "field",
+      "basis": "Tenancy deposit paid/requested in GBP (0.00..1000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "daysToProtectField": {
+      "kind": "field",
+      "basis": "Integer days between deposit receipt and scheme protection + Prescribed Information (0..3650)",
+      "regional": true
+    },
+    "annualRent50kCliff": {
+      "kind": "boundary",
+      "basis": "Tenant Fees Act 2019 £50,000/yr cliff: £4,166.66/mo (£49,999.92/yr) -> 5 weeks; £4,166.67/mo (£50,000.04/yr) -> 6 weeks",
+      "regional": true
+    },
+    "protection30DayCliff": {
+      "kind": "boundary",
+      "basis": "Housing Act 2004 s.213 30-day protection window: <=30 days -> 0 days late; Day 31 -> 1 day late (breach)",
+      "regional": true
+    },
+    "depositCap1pCliff": {
+      "kind": "boundary",
+      "basis": "£1,500/mo 5-week cap (£1,730.77 HALF_UP): £1,730.77 -> 0 excess; £1,730.78 -> 1p (£0.01) prohibited excess",
+      "regional": true
+    }
+  }
+}

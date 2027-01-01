@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "uk-deposit-check",
+  "defaultLang": "en",
+  "accent": "#1d4ed8",
+  "accentSoft": "#eff6ff",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "1beb1ceab76066fa5daababcfaf6752684870785505c475cf5727a3842f702c9",
+    "site.js": "6d3cbec7bc5064de434c17eb60e17c6a7d0f7e44e70a77707341832e41cbce1b",
+    "download.js": "45c661f799d59fab01ef5b87da85371522c9eb4d5629046d575a6986f83a3bdd",
+    "style.css": "d37973aa5e5b84ffa92de4881ec22bcc2ba74427771ecc8b281f615beeef9d3f"
+  }
+}

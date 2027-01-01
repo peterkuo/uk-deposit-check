@@ -1,0 +1,1115 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "uk-deposit-check",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "1,500.00",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1500.00",
+          150000
+        ],
+        [
+          "5000.00",
+          500000
+        ],
+        [
+          "4166.67",
+          416667
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1500.123",
+          null
+        ]
+      ],
+      "basis": "UK-DEPOSIT-GBP: Strict non-negative GBP amount parser (2 decimal places / pence, ungrouped, unsigned)"
+    },
+    "fields": {
+      "monthlyRentField": {
+        "field": "monthlyRentGbp",
+        "outputId": "maxDepositGbp",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1500.00",
+          173077
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0.00",
+            null
+          ],
+          [
+            "-0.01",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "1,500.00",
+            null
+          ],
+          [
+            "1500.123",
+            null
+          ]
+        ],
+        "basis": "Monthly rent in GBP (0.01..1000000.00, ungrouped, <=2dp; >0 required)"
+      },
+      "depositPaidField": {
+        "field": "depositPaidGbp",
+        "outputId": "excessDepositGbp",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2000.00",
+          26923
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.01",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "2,000.00",
+            null
+          ],
+          [
+            "2000.123",
+            null
+          ]
+        ],
+        "basis": "Tenancy deposit paid/requested in GBP (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "daysToProtectField": {
+        "field": "daysToProtect",
+        "outputId": "daysLate",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "45",
+          15
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "3651",
+            null
+          ],
+          [
+            "14.5",
+            null
+          ],
+          [
+            "1,000",
+            null
+          ]
+        ],
+        "basis": "Integer days between deposit receipt and scheme protection + Prescribed Information (0..3650)"
+      }
+    },
+    "boundaries": {
+      "annualRent50kCliff": {
+        "field": "monthlyRentGbp",
+        "outputId": "capWeeks",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "4166.66",
+          5
+        ],
+        "at": [
+          "4166.67",
+          6
+        ],
+        "after": [
+          "5000.00",
+          6
+        ],
+        "basis": "Tenant Fees Act 2019 £50,000/yr cliff: £4,166.66/mo (£49,999.92/yr) -> 5 weeks; £4,166.67/mo (£50,000.04/yr) -> 6 weeks"
+      },
+      "protection30DayCliff": {
+        "field": "daysToProtect",
+        "outputId": "daysLate",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "29",
+          0
+        ],
+        "at": [
+          "30",
+          0
+        ],
+        "after": [
+          "31",
+          1
+        ],
+        "basis": "Housing Act 2004 s.213 30-day protection window: <=30 days -> 0 days late; Day 31 -> 1 day late (breach)"
+      },
+      "depositCap1pCliff": {
+        "field": "depositPaidGbp",
+        "outputId": "excessDepositGbp",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "1730.76",
+          0
+        ],
+        "at": [
+          "1730.77",
+          0
+        ],
+        "after": [
+          "1730.78",
+          1
+        ],
+        "basis": "£1,500/mo 5-week cap (£1,730.77 HALF_UP): £1,730.77 -> 0 excess; £1,730.78 -> 1p (£0.01) prohibited excess"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1500.00",
+        "depositPaidGbp": "1500.00",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 1800000,
+        "capWeeks": 5,
+        "maxDepositGbp": 173077,
+        "maxHoldingDepositGbp": 34615,
+        "excessDepositGbp": 0,
+        "isOverCap": false,
+        "isHighRentBand": false,
+        "protectionBreach": false,
+        "daysLate": 0,
+        "penaltyMinGbp": 0,
+        "penaltyMaxGbp": 0,
+        "isAnyBreach": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: £1,500/mo -> £18,000/yr (<£50k) -> 5-wk cap £1,730.77 (HALF_UP), 1-wk holding £346.15 — 1500*12=18000; 18000*5/52=1730.76923 -> HALF_UP 1730.77; 18000/52=346.1538 -> 346.15"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "5000.00",
+        "depositPaidGbp": "6923.08",
+        "daysToProtect": "20"
+      },
+      "expected": {
+        "annualRentGbp": 6000000,
+        "capWeeks": 6,
+        "maxDepositGbp": 692308,
+        "maxHoldingDepositGbp": 115385,
+        "excessDepositGbp": 0,
+        "isOverCap": false,
+        "isHighRentBand": true,
+        "protectionBreach": false,
+        "daysLate": 0,
+        "penaltyMinGbp": 0,
+        "penaltyMaxGbp": 0,
+        "isAnyBreach": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: £5,000/mo -> £60,000/yr (>=£50k) -> 6-wk cap £6,923.08 (HALF_UP), 1-wk holding £1,153.85 — 5000*12=60000>=50000 -> 6w; 60000*6/52=6923.0769 -> HALF_UP 6923.08; 60000/52=1153.8461 -> 1153.85"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1300.00",
+        "depositPaidGbp": "1500.00",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 1560000,
+        "capWeeks": 5,
+        "maxDepositGbp": 150000,
+        "maxHoldingDepositGbp": 30000,
+        "excessDepositGbp": 0,
+        "isOverCap": false,
+        "protectionBreach": false,
+        "isAnyBreach": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: £1,300/mo -> £15,600/yr -> exact £300/wk -> 5-wk cap £1,500.00, 1-wk holding £300.00 — 1300*12=15600; 15600/52=300 exact; 5w=1500 exact"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1500.00",
+        "depositPaidGbp": "1500.00",
+        "daysToProtect": "45"
+      },
+      "expected": {
+        "maxDepositGbp": 173077,
+        "excessDepositGbp": 0,
+        "isOverCap": false,
+        "protectionBreach": true,
+        "daysLate": 15,
+        "penaltyMinGbp": 150000,
+        "penaltyMaxGbp": 450000,
+        "isAnyBreach": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: Unprotected £1,500 deposit at Day 45 -> 1x-3x penalty £1,500 to £4,500 — daysToProtect=45>30 -> daysLate=15, penalty 1x=1500, 3x=4500"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1500.00",
+        "depositPaidGbp": "1500.00",
+        "daysToProtect": "31"
+      },
+      "expected": {
+        "protectionBreach": true,
+        "daysLate": 1,
+        "penaltyMinGbp": 150000,
+        "penaltyMaxGbp": 450000,
+        "isAnyBreach": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Protected on Day 31 (>30 days) -> statutory breach = true, 1 day late — Day 31 exceeds 30-day statutory deadline by 1 day"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1500.00",
+        "depositPaidGbp": "1500.00",
+        "daysToProtect": "30"
+      },
+      "expected": {
+        "protectionBreach": false,
+        "daysLate": 0,
+        "penaltyMinGbp": 0,
+        "penaltyMaxGbp": 0,
+        "isAnyBreach": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Protected on Day 30 exact boundary -> compliant (no breach, £0 penalty) — Day 30 is within 30-day statutory window"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1500.00",
+        "depositPaidGbp": "1500.00",
+        "daysToProtect": "0"
+      },
+      "expected": {
+        "protectionBreach": false,
+        "daysLate": 0,
+        "penaltyMinGbp": 0,
+        "penaltyMaxGbp": 0,
+        "isAnyBreach": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Protected on Day 0 (same day as receipt) -> compliant — Day 0 = immediate protection"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "4166.66",
+        "depositPaidGbp": "4807.68",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 4999992,
+        "capWeeks": 5,
+        "isHighRentBand": false,
+        "maxDepositGbp": 480768,
+        "maxHoldingDepositGbp": 96154,
+        "excessDepositGbp": 0,
+        "isOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£50k annual rent cliff below: £4,166.66/mo (£49,999.92/yr) -> 5-week cap £4,807.68 — 416666*12=4999992 (<5000000) -> 5w; 4999992*5/52=480768.4615 -> 480768; 4999992/52=96153.692 -> 96154"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "4166.67",
+        "depositPaidGbp": "5769.24",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 5000004,
+        "capWeeks": 6,
+        "isHighRentBand": true,
+        "maxDepositGbp": 576924,
+        "maxHoldingDepositGbp": 96154,
+        "excessDepositGbp": 0,
+        "isOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£50k annual rent cliff above: £4,166.67/mo (£50,000.04/yr) -> 6-week cap £5,769.24 — 416667*12=5000004 (>=5000000) -> 6w; 5000004*6/52=576923.5384 -> HALF_UP 576924; 5000004/52=96153.923 -> 96154"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1500.00",
+        "depositPaidGbp": "1730.77",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "maxDepositGbp": 173077,
+        "excessDepositGbp": 0,
+        "isOverCap": false,
+        "isAnyBreach": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Deposit exact at 5-week cap £1,730.77 -> £0 excess — Deposit equals HALF_UP cap £1,730.77 -> compliant"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1500.00",
+        "depositPaidGbp": "1730.78",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "maxDepositGbp": 173077,
+        "excessDepositGbp": 1,
+        "isOverCap": true,
+        "protectionBreach": false,
+        "isAnyBreach": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Deposit 1p over 5-week cap (£1,730.78 on £1,500/mo) -> £0.01 prohibited excess — 173078 - 173077 = 1p excess"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "5000.00",
+        "depositPaidGbp": "6923.09",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "maxDepositGbp": 692308,
+        "excessDepositGbp": 1,
+        "isOverCap": true,
+        "isHighRentBand": true,
+        "isAnyBreach": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Deposit 1p over 6-week cap (£6,923.09 on £5,000/mo) -> £0.01 prohibited excess — 692309 - 692308 = 1p excess on 6-week band"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1500.00",
+        "depositPaidGbp": "2100.00",
+        "daysToProtect": "45"
+      },
+      "expected": {
+        "maxDepositGbp": 173077,
+        "excessDepositGbp": 36923,
+        "isOverCap": true,
+        "protectionBreach": true,
+        "daysLate": 15,
+        "penaltyMinGbp": 210000,
+        "penaltyMaxGbp": 630000,
+        "isAnyBreach": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Combined breach preset: £1,500/mo, £2,100 deposit, Day 45 -> £369.23 excess + £2,100-£6,300 penalty — 210000-173077=36923 (£369.23); 45-30=15d late; 1x=2100, 3x=6300"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1500.00",
+        "depositPaidGbp": "0.00",
+        "daysToProtect": "45"
+      },
+      "expected": {
+        "excessDepositGbp": 0,
+        "isOverCap": false,
+        "protectionBreach": true,
+        "daysLate": 15,
+        "penaltyMinGbp": 0,
+        "penaltyMaxGbp": 0,
+        "isAnyBreach": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Zero deposit (£0.00) with Day 45 late -> protectionBreach true, £0 penalty — £0 deposit -> 1x/3x penalty = £0"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1000.00",
+        "depositPaidGbp": "1150.00",
+        "daysToProtect": "10"
+      },
+      "expected": {
+        "annualRentGbp": 1200000,
+        "capWeeks": 5,
+        "maxDepositGbp": 115385,
+        "maxHoldingDepositGbp": 23077,
+        "excessDepositGbp": 0,
+        "isOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£1,000/mo standard rent -> £12,000/yr -> 5-wk cap £1,153.85, holding £230.77 — 1200000*5/52=115384.615 -> 115385; 1200000/52=23076.923 -> 23077"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "2000.00",
+        "depositPaidGbp": "2300.00",
+        "daysToProtect": "10"
+      },
+      "expected": {
+        "annualRentGbp": 2400000,
+        "capWeeks": 5,
+        "maxDepositGbp": 230769,
+        "maxHoldingDepositGbp": 46154,
+        "excessDepositGbp": 0,
+        "isOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£2,000/mo standard rent -> £24,000/yr -> 5-wk cap £2,307.69, holding £461.54 — 2400000*5/52=230769.230 -> 230769; 2400000/52=46153.846 -> 46154"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "2600.00",
+        "depositPaidGbp": "3000.00",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 3120000,
+        "capWeeks": 5,
+        "maxDepositGbp": 300000,
+        "maxHoldingDepositGbp": 60000,
+        "excessDepositGbp": 0,
+        "isOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£2,600/mo exact weekly (£600/wk) -> 5-wk cap £3,000.00, holding £600.00 — 3120000/52=60000 exact; 5w=300000 exact"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "3900.00",
+        "depositPaidGbp": "4500.00",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 4680000,
+        "capWeeks": 5,
+        "isHighRentBand": false,
+        "maxDepositGbp": 450000,
+        "maxHoldingDepositGbp": 90000,
+        "excessDepositGbp": 0
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£3,900/mo exact weekly (£900/wk) -> £46,800/yr -> 5-wk cap £4,500.00, holding £900.00 — 4680000/52=90000 exact; 5w=450000 exact"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "5200.00",
+        "depositPaidGbp": "7200.00",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 6240000,
+        "capWeeks": 6,
+        "isHighRentBand": true,
+        "maxDepositGbp": 720000,
+        "maxHoldingDepositGbp": 120000,
+        "excessDepositGbp": 0
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£5,200/mo exact weekly (£1,200/wk) -> £62,400/yr (>=£50k) -> 6-wk cap £7,200.00, holding £1,200.00 — 6240000/52=120000 exact; 6w=720000 exact"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "4500.00",
+        "depositPaidGbp": "6500.00",
+        "daysToProtect": "12"
+      },
+      "expected": {
+        "annualRentGbp": 5400000,
+        "capWeeks": 6,
+        "isHighRentBand": true,
+        "maxDepositGbp": 623077,
+        "maxHoldingDepositGbp": 103846,
+        "excessDepositGbp": 26923,
+        "isOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£4,500/mo high rent -> £54,000/yr -> 6-wk cap £6,230.77, holding £1,038.46 — 5400000*6/52=623076.923 -> 623077; 5400000/52=103846.153 -> 103846; excess=26923"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "8000.00",
+        "depositPaidGbp": "11000.00",
+        "daysToProtect": "5"
+      },
+      "expected": {
+        "annualRentGbp": 9600000,
+        "capWeeks": 6,
+        "isHighRentBand": true,
+        "maxDepositGbp": 1107692,
+        "maxHoldingDepositGbp": 184615,
+        "excessDepositGbp": 0,
+        "isOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£8,000/mo prime London rent -> £96,000/yr -> 6-wk cap £11,076.92, holding £1,846.15 — 9600000*6/52=1107692.307 -> 1107692; 9600000/52=184615.384 -> 184615"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "650.00",
+        "depositPaidGbp": "800.00",
+        "daysToProtect": "25"
+      },
+      "expected": {
+        "annualRentGbp": 780000,
+        "capWeeks": 5,
+        "maxDepositGbp": 75000,
+        "maxHoldingDepositGbp": 15000,
+        "excessDepositGbp": 5000,
+        "isOverCap": true,
+        "protectionBreach": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£650/mo student room -> £7,800/yr -> exact £150/wk -> 5-wk cap £750.00, holding £150.00 — 780000/52=15000 exact; 5w=75000; excess=5000 (£50.00)"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "850.00",
+        "depositPaidGbp": "980.77",
+        "daysToProtect": "30"
+      },
+      "expected": {
+        "annualRentGbp": 1020000,
+        "capWeeks": 5,
+        "maxDepositGbp": 98077,
+        "maxHoldingDepositGbp": 19615,
+        "excessDepositGbp": 0,
+        "isOverCap": false,
+        "protectionBreach": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£850/mo studio -> £10,200/yr -> 5-wk cap £980.77, holding £196.15 — 1020000*5/52=98076.923 -> 98077; 1020000/52=19615.384 -> 19615"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1250.00",
+        "depositPaidGbp": "1500.00",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 1500000,
+        "capWeeks": 5,
+        "maxDepositGbp": 144231,
+        "maxHoldingDepositGbp": 28846,
+        "excessDepositGbp": 5769,
+        "isOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£1,250/mo flat -> £15,000/yr -> 5-wk cap £1,442.31, holding £288.46 — 1500000*5/52=144230.769 -> 144231; 1500000/52=28846.153 -> 28846; excess=5769"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1750.00",
+        "depositPaidGbp": "2000.00",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 2100000,
+        "capWeeks": 5,
+        "maxDepositGbp": 201923,
+        "maxHoldingDepositGbp": 40385,
+        "excessDepositGbp": 0,
+        "isOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£1,750/mo 2-bed -> £21,000/yr -> 5-wk cap £2,019.23, holding £403.85 — 2100000*5/52=201923.076 -> 201923; 2100000/52=40384.615 -> 40385"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "2250.00",
+        "depositPaidGbp": "2600.00",
+        "daysToProtect": "60"
+      },
+      "expected": {
+        "annualRentGbp": 2700000,
+        "capWeeks": 5,
+        "maxDepositGbp": 259615,
+        "maxHoldingDepositGbp": 51923,
+        "excessDepositGbp": 385,
+        "isOverCap": true,
+        "protectionBreach": true,
+        "daysLate": 30,
+        "penaltyMinGbp": 260000,
+        "penaltyMaxGbp": 780000
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "£2,250/mo London 2-bed -> £27,000/yr -> 5-wk cap £2,596.15, holding £519.23 — 2700000*5/52=259615.384 -> 259615; 2700000/52=51923.076 -> 51923; excess=385; 30d late"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "0.02",
+        "depositPaidGbp": "0.02",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 24,
+        "maxDepositGbp": 2,
+        "maxHoldingDepositGbp": 0,
+        "excessDepositGbp": 0,
+        "isOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "HALF_UP round-down fraction (6/13 = 0.4615): £0.02/mo -> holding £0.00, 5-wk cap £0.02 — 24/52=0.4615 -> 0p; 24*5/52=2.3077 -> 2p"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "0.11",
+        "depositPaidGbp": "0.13",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 132,
+        "maxDepositGbp": 13,
+        "maxHoldingDepositGbp": 3,
+        "excessDepositGbp": 0,
+        "isOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "HALF_UP round-up fraction (7/13 = 0.5385): £0.11/mo -> holding £0.03, 5-wk cap £0.13 — 132/52=2.5385 -> HALF_UP 3p; 132*5/52=12.6923 -> HALF_UP 13p"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "0.01",
+        "depositPaidGbp": "0.00",
+        "daysToProtect": "0"
+      },
+      "expected": {
+        "annualRentGbp": 12,
+        "capWeeks": 5,
+        "maxDepositGbp": 1,
+        "maxHoldingDepositGbp": 0,
+        "excessDepositGbp": 0
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Minimum valid rent £0.01/mo -> annual £0.12 -> holding £0.00, 5-wk cap £0.01 — 12/52=0.2307 -> 0p; 60/52=1.1538 -> 1p"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1499.99",
+        "depositPaidGbp": "1730.76",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "annualRentGbp": 1799988,
+        "capWeeks": 5,
+        "maxDepositGbp": 173076,
+        "maxHoldingDepositGbp": 34615,
+        "excessDepositGbp": 0,
+        "isOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Non-round pence rent £1,499.99/mo -> £17,999.88/yr -> 5-wk cap £1,730.76, holding £346.15 — 1799988*5/52=173075.769 -> 173076; 1799988/52=34615.153 -> 34615"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1800.00",
+        "depositPaidGbp": "2000.00",
+        "daysToProtect": "365"
+      },
+      "expected": {
+        "annualRentGbp": 2160000,
+        "maxDepositGbp": 207692,
+        "maxHoldingDepositGbp": 41538,
+        "isOverCap": false,
+        "protectionBreach": true,
+        "daysLate": 335,
+        "penaltyMinGbp": 200000,
+        "penaltyMaxGbp": 600000,
+        "isAnyBreach": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Long-term unprotected deposit (365 days -> 335 days late) on £2,000 deposit -> £2k-£6k penalty — 2160000*5/52=207692.307 -> 207692; 365-30=335d late"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "6000.00",
+        "depositPaidGbp": "9000.00",
+        "daysToProtect": "90"
+      },
+      "expected": {
+        "annualRentGbp": 7200000,
+        "capWeeks": 6,
+        "isHighRentBand": true,
+        "maxDepositGbp": 830769,
+        "maxHoldingDepositGbp": 138462,
+        "excessDepositGbp": 69231,
+        "isOverCap": true,
+        "protectionBreach": true,
+        "daysLate": 60,
+        "penaltyMinGbp": 900000,
+        "penaltyMaxGbp": 2700000,
+        "isAnyBreach": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "High-rent 6-week breach + late protection: £6,000/mo, £9,000 deposit, Day 90 — 7200000*6/52=830769.230 -> 830769; 7200000/52=138461.538 -> 138462; excess=69231; 60d late"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2019-06-01",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "1500.00",
+        "depositPaidGbp": "1500.00",
+        "daysToProtect": "14"
+      },
+      "expected": {
+        "maxDepositGbp": 173077,
+        "maxHoldingDepositGbp": 34615,
+        "isAnyBreach": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Effective window start boundary 2019-06-01 (Tenant Fees Act 2019 commencement) — Effective window start 2019-06-01"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "uk-deposit-check-2019-2026",
+      "input": {
+        "monthlyRentGbp": "5000.00",
+        "depositPaidGbp": "6923.08",
+        "daysToProtect": "30"
+      },
+      "expected": {
+        "maxDepositGbp": 692308,
+        "maxHoldingDepositGbp": 115385,
+        "isAnyBreach": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/government/collections/tenant-fees-act"
+      ],
+      "derivation": [
+        "Effective window end boundary 2026-12-31 — Effective window end 2026-12-31"
+      ]
+    }
+  ]
+}

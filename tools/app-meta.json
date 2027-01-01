@@ -1,0 +1,60 @@
+{
+  "slug": "uk-deposit-check",
+  "region": "GB",
+  "modelFamily": "M12",
+  "defaultLang": "en",
+  "themeColor": "#1d4ed8",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "UK Deposit Cap Auditor (GB)",
+  "displayNameZh": "英國租屋押金核對（英國）",
+  "shortName": "UK Deposit Check",
+  "descriptionEn": "Check England's Tenant Fees Act 2019 5-week/6-week tenancy deposit cap, 1-week holding deposit cap, and Housing Act 2004 30-day protection deadline & 1x–3x penalty range offline.",
+  "langs": ["en", "zh-TW"],
+  "presets": {
+    "standard1500": {
+      "monthlyRentGbp": "1500.00",
+      "depositPaidGbp": "1500.00",
+      "daysToProtect": "14"
+    },
+    "overCapLate": {
+      "monthlyRentGbp": "1500.00",
+      "depositPaidGbp": "2100.00",
+      "daysToProtect": "45"
+    },
+    "highRent6Wk": {
+      "monthlyRentGbp": "5000.00",
+      "depositPaidGbp": "6923.08",
+      "daysToProtect": "20"
+    },
+    "exactWeekly300": {
+      "monthlyRentGbp": "1300.00",
+      "depositPaidGbp": "1500.00",
+      "daysToProtect": "31"
+    }
+  },
+  "directoryNames": {
+    "en": "UK Deposit Cap Auditor (GB)",
+    "zh-TW": "英國租屋押金核對（英國）",
+    "zh-CN": "英国租房押金核查（英国）",
+    "ja": "英国賃貸敷金チェッカー（英国）",
+    "ko": "영국 보증금 상한 확인기 (영국)",
+    "es": "Auditor de fianza Reino Unido (GB)",
+    "pt": "Auditor de caução Reino Unido (GB)",
+    "fr": "Vérificateur de dépôt R.-U. (GB)",
+    "de": "Kautionsprüfer Großbritannien (GB)",
+    "it": "Verifica deposito Regno Unito (GB)",
+    "ru": "Проверка залога жилья (Великобритания)",
+    "tr": "İngiltere Depozito Denetçisi (GB)",
+    "ar": "مدقق حد تأمين الإيجار (بريطانيا)",
+    "hi": "यूके किराया जमा सीमा जाँच (GB)",
+    "bn": "যুক্তরাজ্য ভাড়া জামানত যাচাই (GB)",
+    "id": "Cek Batas Deposit Sewa Inggris (GB)",
+    "vi": "Kiểm tra tiền cọc thuê nhà Anh (GB)",
+    "th": "ตรวจสอบเพดานเงินมัดจำเช่า (สหราชอาณาจักร)"
+  },
+  "lawScopeZh": "英國英格蘭 Tenant Fees Act 2019（年租 < £50,000 五週上限、≥ £50,000 六週上限、一週訂金 Holding Deposit 上限，採 HALF_UP 精確便士進位）與 Housing Act 2004（30 天押金託管期限與 1×–3× 法院賠償區間）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "英國租屋押金 5/6 週法定上限、1 週訂金上限與 30 天託管違約 1×–3× 賠償即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（法定押金上限、1 週訂金上限、違約賠償區間）與完整明細",
+  "phoneReasonZh": "行動裝置快速查核英格蘭租屋押金是否超標、1 週訂金上限與 30 天託管期限",
+  "desktopReasonZh": "桌面瀏覽器核對 Tenant Fees Act 2019 與 Housing Act 2004 押金明細、CSV 匯出與 A4 列印存檔"
+}

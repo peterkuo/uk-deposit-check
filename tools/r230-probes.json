@@ -1,0 +1,203 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "1,500.00",
+      null
+    ],
+    "min": "0",
+    "max": "100000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "1500.00",
+        150000
+      ],
+      [
+        "5000.00",
+        500000
+      ],
+      [
+        "4166.67",
+        416667
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "1500.123",
+        null
+      ]
+    ],
+    "basis": "UK-DEPOSIT-GBP: Strict non-negative GBP amount parser (2 decimal places / pence, ungrouped, unsigned)"
+  },
+  "fields": {
+    "monthlyRentField": {
+      "field": "monthlyRentGbp",
+      "outputId": "maxDepositGbp",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1500.00",
+        173077
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "1,500.00",
+          null
+        ],
+        [
+          "1500.123",
+          null
+        ]
+      ],
+      "basis": "Monthly rent in GBP (0.01..1000000.00, ungrouped, <=2dp; >0 required)"
+    },
+    "depositPaidField": {
+      "field": "depositPaidGbp",
+      "outputId": "excessDepositGbp",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2000.00",
+        26923
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "2,000.00",
+          null
+        ],
+        [
+          "2000.123",
+          null
+        ]
+      ],
+      "basis": "Tenancy deposit paid/requested in GBP (0.00..1000000.00, ungrouped, <=2dp)"
+    },
+    "daysToProtectField": {
+      "field": "daysToProtect",
+      "outputId": "daysLate",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "45",
+        15
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "3651",
+          null
+        ],
+        [
+          "14.5",
+          null
+        ],
+        [
+          "1,000",
+          null
+        ]
+      ],
+      "basis": "Integer days between deposit receipt and scheme protection + Prescribed Information (0..3650)"
+    }
+  },
+  "boundaries": {
+    "annualRent50kCliff": {
+      "field": "monthlyRentGbp",
+      "outputId": "capWeeks",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "4166.66",
+        5
+      ],
+      "at": [
+        "4166.67",
+        6
+      ],
+      "after": [
+        "5000.00",
+        6
+      ],
+      "basis": "Tenant Fees Act 2019 £50,000/yr cliff: £4,166.66/mo (£49,999.92/yr) -> 5 weeks; £4,166.67/mo (£50,000.04/yr) -> 6 weeks"
+    },
+    "protection30DayCliff": {
+      "field": "daysToProtect",
+      "outputId": "daysLate",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "29",
+        0
+      ],
+      "at": [
+        "30",
+        0
+      ],
+      "after": [
+        "31",
+        1
+      ],
+      "basis": "Housing Act 2004 s.213 30-day protection window: <=30 days -> 0 days late; Day 31 -> 1 day late (breach)"
+    },
+    "depositCap1pCliff": {
+      "field": "depositPaidGbp",
+      "outputId": "excessDepositGbp",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "1730.76",
+        0
+      ],
+      "at": [
+        "1730.77",
+        0
+      ],
+      "after": [
+        "1730.78",
+        1
+      ],
+      "basis": "£1,500/mo 5-week cap (£1,730.77 HALF_UP): £1,730.77 -> 0 excess; £1,730.78 -> 1p (£0.01) prohibited excess"
+    }
+  }
+}

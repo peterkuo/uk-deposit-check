@@ -1,22 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="UK Deposit Cap Auditor — check England's 5-week/6-week tenancy deposit cap (Tenant Fees Act 2019), 30-day scheme protection deadline, and draft a formal landlord enquiry letter offline.">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="description" content="Check England's Tenant Fees Act 2019 5-week/6-week tenancy deposit cap, 1-week holding deposit cap (HALF_UP penny rounding), and Housing Act 2004 30-day protection deadline &amp; 1x–3x court penalty range offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="UK Deposit Cap Auditor">
-  <meta property="og:description" content="Verify the 5-week/6-week UK tenancy deposit cap, 30-day protection deadline (DPS/TDS/MyDeposits), and draft a formal enquiry letter 100% offline.">
-  <title>UK Deposit Cap Auditor</title>
+  <meta property="og:title" content="UK Deposit Cap Auditor (GB / England)">
+  <meta property="og:description" content="Offline England tenancy deposit cap calculator: 5-week (&lt;£50k/yr) or 6-week (≥£50k/yr) cap, 1-week holding deposit cap, and Housing Act 2004 30-day protection &amp; 1x–3x penalty check.">
+  <title>UK Deposit Cap Auditor (GB / England)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,265 +29,176 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong dir="ltr">UK Deposit Cap Auditor</strong>
-          <span class="region-badge" dir="ltr">GB · England</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M12 5.5 6.5 9.5V18h11V9.5L12 5.5Zm-2 9.5h4m-2-3v6" fill="none"></path>
+          </svg>
+          <strong data-text="appName">UK Deposit Cap Auditor</strong>
         </div>
-        <small id="version" dir="ltr"></small>
+        <span class="sub" data-text="appSub">England 5/6-Wk Cap · 1-Wk Holding Cap · 30-Day Protection &amp; 1×–3× Penalty</span>
       </div>
-      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="uk-deposit-check-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
+      </div>
     </header>
 
-    <div id="fatalFallback" class="fatal-banner" role="alert" hidden>
-      <span>Something went wrong while updating the calculation.</span>
-      <button id="recoverReset" type="button">Reset &amp; reload</button>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">England Tenant Fees Act 2019 (5-Wk &lt;£50k / 6-Wk ≥£50k / 1-Wk Holding) · Housing Act 2004 (30-Day / 1×–3×)</span>
     </div>
 
-    <div class="preset-bar" aria-label="Quick examples">
-      <span class="preset-label">Samples</span>
-      <div class="preset-chips">
-        <button id="presetBreach" type="button" class="chip">Over-cap + late</button>
-        <button id="presetSixWeek" type="button" class="chip">£50k+ (6 wk)</button>
-        <button id="presetCompliant" type="button" class="chip">Compliant</button>
-      </div>
-      <button id="clearAll" type="button" class="chip chip-muted" data-text="clear">Clear</button>
-    </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-    <div class="workspace">
-      <div class="column-inputs">
-        <section class="card" aria-labelledby="capHeading">
-          <div class="card-head">
-            <h1 id="capHeading">1. Rent &amp; Deposit Cap</h1>
-            <span class="law-tag">Tenant Fees Act 2019</span>
-          </div>
-
-          <div class="field-row">
-            <div class="field grow">
-              <label for="rentAmount">Rent amount (£)</label>
-              <input id="rentAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 1500">
-            </div>
-            <div class="field">
-              <span class="field-label" id="periodLabel">Frequency</span>
-              <div class="seg" role="group" aria-labelledby="periodLabel">
-                <button id="periodMonthly" type="button" aria-pressed="true">Monthly</button>
-                <button id="periodWeekly" type="button" aria-pressed="false">Weekly</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="depositAmount">Deposit paid or requested (£)</label>
-            <input id="depositAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 2000">
-          </div>
-
-          <dl class="mini-grid" aria-live="polite">
-            <div>
-              <dt>Annual rent</dt>
-              <dd id="annualRentOut" class="num">—</dd>
-            </div>
-            <div>
-              <dt>Cap tier</dt>
-              <dd id="capTierOut" class="num">—</dd>
-            </div>
-            <div>
-              <dt>Max legal deposit</dt>
-              <dd id="capAmountOut" class="num">—</dd>
-            </div>
-            <div>
-              <dt>Cap status</dt>
-              <dd id="capDiffOut" class="num">—</dd>
-            </div>
-          </dl>
-        </section>
-
-        <section class="card" aria-labelledby="protHeading">
-          <div class="card-head">
-            <h2 id="protHeading">2. 30-Day Scheme Protection</h2>
-            <span class="law-tag">Housing Act 2004</span>
-          </div>
-
-          <div class="field">
-            <label for="paidDate">Date deposit paid / received (Day 1)</label>
-            <input id="paidDate" type="date">
-          </div>
-
-          <div class="field">
-            <span class="field-label" id="statusLabel">Protection status</span>
-            <div class="seg seg-3" role="group" aria-labelledby="statusLabel">
-              <button id="statusProtected" type="button" aria-pressed="false">Protected</button>
-              <button id="statusUnprotected" type="button" aria-pressed="false">Not protected</button>
-              <button id="statusUnsure" type="button" aria-pressed="true">Unsure</button>
-            </div>
-          </div>
-
-          <div id="protectionDetails" class="sub-panel" hidden>
-            <div class="field-row">
-              <div class="field grow">
-                <label for="protectedDate">Date protected</label>
-                <input id="protectedDate" type="date">
-              </div>
-              <div class="field grow">
-                <label for="scheme">Approved scheme</label>
-                <select id="scheme">
-                  <option value="">Not confirmed</option>
-                  <option value="DPS">DPS (Deposit Protection Service)</option>
-                  <option value="TDS">TDS (Tenancy Deposit Scheme)</option>
-                  <option value="MyDeposits">MyDeposits</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="field">
-              <span class="field-label" id="piLabel">Prescribed Information served within 30 days?</span>
-              <div class="seg seg-3" role="group" aria-labelledby="piLabel">
-                <button id="piYes" type="button" aria-pressed="false">Yes</button>
-                <button id="piNo" type="button" aria-pressed="false">No</button>
-                <button id="piUnsure" type="button" aria-pressed="true">Unsure</button>
-              </div>
-            </div>
-          </div>
-
-          <dl class="mini-grid mini-grid-2" aria-live="polite">
-            <div>
-              <dt>Day 30 statutory deadline</dt>
-              <dd id="deadlineOut" class="num">—</dd>
-            </div>
-            <div>
-              <dt>Protection timing</dt>
-              <dd id="timingOut" class="num">—</dd>
-            </div>
-          </dl>
-        </section>
-      </div>
-
-      <div class="column-outputs">
-        <section class="card verdict-card" aria-labelledby="verdictHeading" aria-live="polite">
-          <div class="card-head">
-            <h2 id="verdictHeading">3. Audit Verdict</h2>
-            <button id="shareAudit" type="button" class="btn-secondary btn-compact">Share summary</button>
-          </div>
-
-          <div id="verdictBanner" class="verdict-banner" data-tone="neutral">
-            <span id="verdictBadge" class="status-pill">Ready</span>
-            <p id="verdictHeadline" class="verdict-title">Enter rent, deposit, or payment date</p>
-            <p id="verdictLead" class="verdict-lead">Your figures stay strictly in this browser. Select a sample above to preview an audit immediately.</p>
-          </div>
-
-          <div class="metrics-grid">
-            <div class="metric">
-              <span class="metric-label">Legal deposit cap</span>
-              <strong id="metricCap" class="metric-value num">—</strong>
-              <span id="metricCapNote" class="metric-note">5 wks &lt; £50k/yr · 6 wks ≥ £50k/yr</span>
-            </div>
-            <div class="metric">
-              <span class="metric-label">Over-cap payment</span>
-              <strong id="metricExcess" class="metric-value num">—</strong>
-              <span id="metricExcessNote" class="metric-note">Rounded down to nearest penny</span>
-            </div>
-            <div class="metric">
-              <span class="metric-label">30-day deadline</span>
-              <strong id="metricDeadline" class="metric-value num">—</strong>
-              <span id="metricDeadlineNote" class="metric-note">Day 1 = receipt date (s.213)</span>
-            </div>
-            <div class="metric">
-              <span class="metric-label">Court claim range (s.214)</span>
-              <strong id="metricPenalty" class="metric-value num">—</strong>
-              <span id="metricPenaltyNote" class="metric-note">1× to 3× deposit if rules missed</span>
-            </div>
-          </div>
-
-          <ul id="findingsList" class="findings-list"></ul>
-
-          <p class="disclaimer">
-            <strong>Disclaimer:</strong> Local calculation only — indicative reference under the Tenant Fees Act 2019 (Schedule 1) &amp; Housing Act 2004 (ss. 213–214) for England, not formal legal advice.
-          </p>
-        </section>
-
-        <section class="card letter-card" aria-labelledby="letterHeading">
-          <div class="card-head">
-            <h2 id="letterHeading">4. Formal Enquiry Letter</h2>
-            <span id="letterFocus" class="law-tag">Tailored draft</span>
-          </div>
-
-          <div class="field-grid-3">
-            <div class="field">
-              <label for="tenantName">Your name (optional)</label>
-              <input id="tenantName" type="text" autocomplete="name" placeholder="e.g. Alex Taylor">
-            </div>
-            <div class="field">
-              <label for="landlordName">Landlord / Agent</label>
-              <input id="landlordName" type="text" placeholder="e.g. Oakridge Lettings">
-            </div>
-            <div class="field">
-              <label for="propertyAddress">Rental address</label>
-              <input id="propertyAddress" type="text" autocomplete="street-address" placeholder="e.g. Flat 2, 14 High St">
-            </div>
-          </div>
-
-          <textarea id="letterPreview" readonly rows="13" aria-label="Formal enquiry letter"></textarea>
-
-          <div class="letter-actions">
-            <button id="copyLetter" type="button" class="btn-primary">Copy enquiry letter</button>
-          </div>
-        </section>
-      </div>
-    </div>
-  </main>
-
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3>Statutory Rules (England)</h3>
-      <p><strong>5-week / 6-week deposit cap:</strong> Under the <strong>Tenant Fees Act 2019 (Schedule 1)</strong>, the maximum tenancy deposit is <strong>5 weeks' rent</strong> when annual rent is under £50,000, or <strong>6 weeks' rent</strong> when annual rent is £50,000 or more. One week's rent is calculated as <strong>annual rent ÷ 52</strong>, rounded down to the nearest penny to stay strictly within the statutory limit.</p>
-      <p><strong>30-day deposit protection:</strong> Under the <strong>Housing Act 2004 (ss. 213–214)</strong>, a landlord or letting agent must protect your Assured Shorthold Tenancy (AST) deposit in a government-approved scheme (<strong>DPS</strong>, <strong>TDS</strong>, or <strong>MyDeposits</strong>) and serve the <strong>Prescribed Information</strong> within <strong>30 days beginning with the date the deposit is received</strong> (Day 1 is the receipt date, so Day 30 is 29 calendar days later).</p>
-      <p><strong>Penalties &amp; Section 21:</strong> Failing to protect the deposit or serve the Prescribed Information within 30 days can entitle a tenant to a court order for <strong>1× to 3× the deposit</strong> in compensation and prevents the landlord from serving a valid <strong>Section 21 notice</strong> until the breach is resolved.</p>
-      <p><strong>Scope &amp; disclaimer:</strong> Designed for <strong>GB / England</strong> residential AST rules (Wales has similar Housing Act 2004 30-day protection and the Renting Homes (Fees etc.) (Wales) Act 2019; Scotland and Northern Ireland operate separate schemes and rules). <strong>Local calculation only — indicative reference, not formal legal advice.</strong></p>
-      <p><strong>100% local privacy:</strong> Calculations, dates, names, and letters stay strictly in your browser storage. Nothing is uploaded or included in analytics.</p>
+    <section class="mobile-summary-strip" aria-label="UK Deposit Audit Summary">
+      <div class="ms-item"><span data-text="msCap">Max Deposit</span><strong id="msCapVal">£1,730.77</strong></div>
+      <div class="ms-item"><span data-text="msHolding">1-Wk Holding</span><strong id="msHoldingVal">£346.15</strong></div>
+      <div class="ms-item"><span data-text="msPenalty">s.214 Penalty</span><strong id="msPenaltyVal">£0.00</strong></div>
     </section>
 
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Tenancy Rent, Deposit &amp; Protection</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="standard1500" data-text="presetStandard">£1,500/mo OK</button>
+          <button type="button" class="chip" data-preset="overCapLate" data-text="presetBreach">Over-Cap + Late</button>
+          <button type="button" class="chip" data-preset="highRent6Wk" data-text="presetHighRent">£5,000/mo (6 Wk)</button>
+          <button type="button" class="chip" data-preset="exactWeekly300" data-text="presetDay31">£300/wk + Day 31</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="monthlyRentGbp" data-text="lblMonthlyRent">Monthly Rent (£)</label>
+            <input id="monthlyRentGbp" name="monthlyRentGbp" type="text" inputmode="decimal" autocomplete="off" value="1500.00">
+            <small class="hint" data-text="hintMonthlyRent">Contractual monthly rent in GBP (&gt;0, ungrouped, ≤2dp). Annual rent = monthly × 12.</small>
+          </div>
+          <div class="field">
+            <label for="depositPaidGbp" data-text="lblDepositPaid">Deposit Paid / Requested (£)</label>
+            <input id="depositPaidGbp" name="depositPaidGbp" type="text" inputmode="decimal" autocomplete="off" value="1500.00">
+            <small class="hint" data-text="hintDepositPaid">Tenancy security deposit paid or requested in GBP (0.00–1000000.00, ungrouped).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="daysToProtect" data-text="lblDaysToProtect">Days to Protect &amp; Serve Prescribed Info</label>
+            <input id="daysToProtect" name="daysToProtect" type="text" inputmode="numeric" autocomplete="off" value="14">
+            <small class="hint" data-text="hintDaysToProtect">Integer days from receipt to TDP protection (DPS/TDS/MyDeposits) + Prescribed Info (&gt;30 = statutory breach).</small>
+          </div>
+        </div>
+
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Statutory Deposit Cap &amp; Penalty Audit</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiMaxDeposit">Max Legal Deposit</span>
+            <strong id="kpiMaxDepositVal" class="kpi-value">£1,730.77</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiHoldingCap">1-Wk Holding Cap</span>
+            <strong id="kpiHoldingCapVal" class="kpi-value">£346.15</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiExcess">Over-Cap Excess</span>
+            <strong id="kpiExcessVal" class="kpi-value">£0.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiPenalty">s.214 Penalty (1×–3×)</span>
+            <strong id="kpiPenaltyVal" class="kpi-value">£0.00</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Itemized England Statutory Audit Breakdown</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowMonthlyRent">Monthly Contractual Rent</dt><dd id="rowMonthlyRentVal">—</dd></div>
+            <div><dt data-text="rowAnnualRent">Annual Rent (Monthly × 12)</dt><dd id="rowAnnualRentVal">—</dd></div>
+            <div><dt data-text="rowCapTier">Statutory Cap Tier</dt><dd id="rowCapTierVal">—</dd></div>
+            <div><dt data-text="rowMaxDeposit">Max Tenancy Deposit (HALF_UP)</dt><dd id="rowMaxDepositVal">—</dd></div>
+            <div><dt data-text="rowHoldingCap">Max 1-Week Holding Deposit</dt><dd id="rowHoldingCapVal">—</dd></div>
+            <div><dt data-text="rowDepositPaid">Deposit Paid / Requested</dt><dd id="rowDepositPaidVal">—</dd></div>
+            <div><dt data-text="rowExcessDeposit">Prohibited Over-Cap Excess</dt><dd id="rowExcessDepositVal">—</dd></div>
+            <div><dt data-text="rowDaysToProtect">Days to Protect (30-Day Limit)</dt><dd id="rowDaysToProtectVal">—</dd></div>
+            <div><dt data-text="rowProtectionStatus">30-Day Protection Status</dt><dd id="rowProtectionStatusVal">—</dd></div>
+            <div><dt data-text="rowPenaltyMin">Court Penalty Floor (1× Deposit)</dt><dd id="rowPenaltyMinVal">—</dd></div>
+            <div><dt data-text="rowPenaltyMax">Court Penalty Ceiling (3× Deposit)</dt><dd id="rowPenaltyMaxVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (England) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.gov.uk/government/collections/tenant-fees-act" target="_blank" rel="noopener noreferrer">HM Government (GOV.UK) — Tenant Fees Act 2019: 5-Week (&lt;£50k/yr) &amp; 6-Week (≥£50k/yr) Deposit Caps &amp; 1-Week Holding Deposit Cap</a></li>
+        <li><a href="https://www.gov.uk/tenancy-deposit-protection" target="_blank" rel="noopener noreferrer">HM Government (GOV.UK) — Tenancy Deposit Protection (Housing Act 2004 ss. 213–214): 30-Day Deadline &amp; 1×–3× Compensation Penalty</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>uk-deposit-check-2019-2026</code> · <span id="activeVersion">v004</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="uk-deposit-check.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
-    <p><a id="exploreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="exploreApps">Explore other apps by TaiOne ↗</a></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-deposit-check&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="toastUndo" type="button" hidden>Undo</button>
-  </div>
 </body>
 </html>

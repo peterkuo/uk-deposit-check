@@ -2,12 +2,12 @@
 
 ## 1. Metadata & Effective Window
 - **App Slug**: `uk-deposit-check`
-- **Jurisdiction**: United Kingdom (England — Department for Levelling Up, Housing and Communities / GOV.UK)
+- **Jurisdiction**: United Kingdom (England — Ministry of Housing, Communities and Local Government / GOV.UK)
 - **Statute / Scheme**: Tenant Fees Act 2019 (5-Week Cap < £50,000 Annual Rent, 6-Week Cap >= £50,000, 1-Week Holding Deposit) & Housing Act 2004 Sec. 213–214 (30-Day Protection & 1×–3× Penalty)
 - **Active Law Window**: `2019-06-01` to `2026-12-31`
 - **Review Due (`reviewDue`)**: `2027-04-01`
-- **Currency & Rounding**: GBP (£); rounded half-up to 2 decimal places (`r2`).
-- **R0 Status**: `DRAFT`
+- **Currency & Rounding**: GBP (£); rounded half-up to 2 decimal places (`r2` / `HALF_UP`).
+- **R0 Status**: `R0-VERIFIED`
 
 ## 2. Official Primary Sources
 | ID | Authority | Document / Page | Official URL |
@@ -20,9 +20,9 @@
 ### 3.1 Input Fields & Cross-Field Guards
 | Field | Type | Range / Enum | Default | Guard / Validation Rule |
 |---|---|---|---|---|
-| `monthlyRentGbp` | number | `> 0` | `1500` | Monthly contractual rent in GBP (`annualRent = monthlyRentGbp * 12`). |
-| `depositPaidGbp` | number | `>= 0` | `1500` | Tenancy deposit amount paid or requested in GBP. |
-| `daysToProtect` | integer | `>= 0` | `14` | Days between receipt of deposit and protection + Prescribed Information (`> 30` = breach). |
+| `monthlyRentGbp` | number | `> 0` (`0.01`..`1000000.00`) | `1500.00` | Monthly contractual rent in GBP (`annualRent = monthlyRentGbp * 12`). |
+| `depositPaidGbp` | number | `>= 0` (`0.00`..`1000000.00`) | `1500.00` | Tenancy deposit amount paid or requested in GBP. |
+| `daysToProtect` | integer | `>= 0` (`0`..`3650`) | `14` | Days between receipt of deposit and protection + Prescribed Information (`> 30` = breach). |
 
 ### 3.2 Core Statutory Constants (England, S1, S2)
 1. **Weekly Rent**: `(monthlyRentGbp * 12) / 52`.
@@ -37,7 +37,10 @@ weeklyRent = annualRent / 52
 capWeeks = (annualRent >= 50000) ? 6 : 5
 maxDepositGbp = round2(weeklyRent * capWeeks)
 maxHoldingDepositGbp = round2(weeklyRent)
+excessDepositGbp = max(0, depositPaidGbp - maxDepositGbp)
+isOverCap = (excessDepositGbp > 0)
 protectionBreach = (daysToProtect > 30)
+daysLate = max(0, daysToProtect - 30)
 penaltyMinGbp = protectionBreach ? round2(depositPaidGbp * 1) : 0
 penaltyMaxGbp = protectionBreach ? round2(depositPaidGbp * 3) : 0
 ```
@@ -50,10 +53,11 @@ penaltyMaxGbp = protectionBreach ? round2(depositPaidGbp * 3) : 0
 5. **Case 5 (Protected on day 31 > 30 days -> statutory breach = true)**: `daysToProtect=31, protectionBreach=true` (S2).
 
 ## 5. Uncertainties & Open Questions
-- Runtime audit (`MISMATCH`, `MED`): `app.js` (lines 61-62) uses `Math.floor(numerator/52)` yielding `£1,730.76` (Case 1) and `£6,923.07` (Case 2) vs LAW-SPEC `round2` `£1,730.77` and `£6,923.08`, and omits the 1-week holding deposit cap (`£300` in Case 3); Cases 4-5 (1×–3× penalty and 30-day rule) match.
+- None.
 
 ## 6. Change Verification Gate Log
 | Date | Verified By | Status | Summary | Sources Checked |
 |---|---|---|---|---|
 | 2026-12-31 | codex-law-backfill | `verified-enacted-in-force` | Verified England Tenant Fees Act 2019 deposit caps (5/6 weeks, 1-wk holding) and Housing Act 2004 30-day / 1x-3x penalty rules across 5 independent spot checks before runtime audit. | S1, S2 |
 | 2026-12-31 | codex-law-backfill | `implementation-bug` | R0 runtime audit found MISMATCH (MED): app.js uses Math.floor (£1,730.76/£6,923.07 vs £1,730.77/£6,923.08 in Cases 1-2) and omits 1-week holding deposit cap (Case 3); Cases 4-5 match. | S1, S2 |
+| 2027-01-01 | antigravity-upgrade | `verified-enacted-in-force` | Fixed HALF_UP penny rounding (£1,730.77 / £6,923.08), added 1-week holding deposit cap (£300.00 in Case 3), and upgraded to calculator-kit v1.2 (v1.1.0-shell) with 34 independent hand-calculated Oracles. | S1, S2 |
